@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable mockup 3: Workbench</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Workbench: dense and quiet, for someone who lives in it all day. More on screen, less chrome. */
+  .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+
+  .sidebar { position: sticky; top: 0; height: 100vh; padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; }
+  .sidebar .brand { padding: 0 10px; }
+  .sidebar nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-decoration: none; font-weight: 500; color: var(--ink-muted); }
+  .nav-item .icon { width: 17px; height: 17px; }
+  .nav-item:hover { color: var(--ink); background: rgba(255, 255, 255, 0.6); }
+  .nav-item[aria-current] { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .nav-item[aria-current] .icon { color: var(--sea-green-text); }
+
+  .main { padding: 24px 28px 40px 8px; max-width: 1400px; min-width: 0; }
+  .page-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 18px; }
+  h1 { font: 600 26px/34px var(--font-sans); letter-spacing: -0.015em; }
+  .accent { font: italic 400 19px/26px var(--font-serif); color: var(--ink-muted); }
+
+  .panel { background: var(--panel); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .panel-head h2 { font: 600 15px/22px var(--font-sans); }
+  .panel-head .muted { font-size: 12px; }
+
+  .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; margin-bottom: 16px; }
+  .cell { padding: 16px 20px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: end; }
+  .cell .label { grid-column: 1 / -1; font-size: 13px; font-weight: 500; color: var(--ink-muted); }
+  .cell .fig { font: 500 24px/32px var(--font-mono); letter-spacing: -0.02em; }
+  .cell .sub { grid-column: 1 / -1; font-size: 12px; color: var(--ink-muted); }
+  .cell .spark { width: 96px; height: 30px; }
+  .cell .mini { display: flex; gap: 2px; width: 96px; height: 8px; margin-bottom: 10px; }
+  .cell .mini div { border-radius: 2px; }
+  .cell.is-alert .fig { color: var(--raspberry-text); display: flex; align-items: center; gap: 8px; }
+  .cell.is-alert .fig .icon { width: 20px; height: 20px; stroke-width: 2; }
+
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: stretch; }
+  .left { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-content: start; }
+  .p-revenue, .p-funnel { grid-column: 1 / -1; }
+  .rail { display: grid; grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; height: 0; min-height: 100%; }
+  .rail .panel { display: flex; flex-direction: column; min-height: 0; }
+  .scroll { flex: 1; min-height: 0; overflow: auto; margin: 0 -12px; padding: 0 12px; }
+
+  .sb { display: grid; gap: 12px; padding-top: 4px; }
+  .sb-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+  .sb-name { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; }
+  .sb-name .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .sb-bar { height: 10px; border-radius: 3px; display: flex; overflow: hidden; }
+  .sb-bar .expected { height: 100%; border-right: 2px solid var(--panel); }
+  .sb-fig { grid-column: 2; font-size: 12px; color: var(--ink-muted); }
+  .sb-fig .num:first-child { color: var(--ink); }
+
+  .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  .step-col { display: flex; flex-direction: column; justify-content: flex-end; height: 110px; }
+  .step-bar { width: 40px; border-radius: 4px 4px 0 0; }
+  .step-label { margin-top: 8px; }
+  .step-label .name { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; }
+  .step-label .share { font: 500 12px/16px var(--font-mono); color: var(--ink-muted); }
+  .step-label .num { display: block; font-size: 12px; }
+  .step-label .count { color: var(--ink-muted); }
+
+  .fu-group + .fu-group { margin-top: 12px; }
+  .fu-title { display: flex; align-items: center; gap: 6px; font: 600 12px/18px var(--font-sans); color: var(--ink-muted); padding: 0 8px 2px; }
+  .fu-title .icon { width: 14px; height: 14px; }
+  .fu-group:first-child .fu-title { color: var(--raspberry-text); }
+  .fu-count { margin-left: auto; font-weight: 400; }
+  .fu-item { padding: 6px 8px; border-radius: 8px; gap: 10px; font-size: 13px; line-height: 18px; }
+  .fu-item:hover { background: var(--hover); }
+  .fu-item input { width: 16px; height: 16px; }
+  .fu-on { font-size: 12px; }
+  .fu-due { font-size: 11px; }
+
+  .act-list { display: grid; gap: 10px; }
+  .act-item { gap: 10px; font-size: 13px; line-height: 18px; }
+  .act-icon { width: 26px; height: 26px; border-radius: 8px; }
+  .act-icon .icon { width: 14px; height: 14px; }
+
+  .board-strip { display: flex; align-items: center; gap: 32px; padding: 12px 20px; margin-bottom: 14px; }
+  .board-strip .label { font-size: 12px; color: var(--ink-muted); font-weight: 500; margin-right: 8px; }
+  .board-strip .num { font: 500 17px/24px var(--font-mono); }
+
+  .board { display: grid; grid-template-columns: repeat(6, minmax(160px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 8px; }
+  .col-head { padding: 0 4px 10px; }
+  .col-title { display: flex; align-items: center; gap: 7px; }
+  .col-title .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .col-title h2 { font: 600 14px/20px var(--font-sans); }
+  .col-count { font-size: 12px; color: var(--ink-muted); }
+  .col-title .icon-button { margin-left: auto; width: 26px; height: 26px; }
+  .col-figs { margin-top: 4px; font-size: 12px; line-height: 17px; }
+  .col-figs > .num { display: block; font-weight: 500; font-size: 13px; line-height: 19px; }
+  .col-figs .muted { display: block; }
+  .col-note { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+
+  .cards { display: flex; flex-direction: column; gap: 6px; }
+  .card { background: var(--panel); border-radius: 10px; padding: 9px 11px 10px; display: grid; gap: 1px; }
+  .card-name { font: 600 13px/18px var(--font-sans); }
+  .card-org { font-size: 12px; line-height: 16px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 5px; font-size: 12px; }
+  .card-value { font: 500 13px/18px var(--font-mono); }
+  .card-prob { color: var(--ink-muted); }
+  .card-date { margin-left: auto; color: var(--ink-muted); font-size: 11px; white-space: nowrap; }
+  .card-date.is-late-text { color: var(--raspberry-text); font-weight: 500; }
+  .card .late { margin-top: 5px; justify-self: start; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar"></aside>
+  <main class="main">
+    <section data-screen="dashboard" aria-labelledby="dash-title">
+      <header class="page-head"><h1 id="dash-title">Dashboard</h1><p class="accent" id="today"></p></header>
+      <div class="panel strip" id="strip"></div>
+      <div class="work">
+        <div class="left">
+          <section class="panel p-revenue" aria-labelledby="rev-h">
+            <div class="panel-head"><h2 id="rev-h">Revenue won</h2><span class="muted">Last 12 months</span></div>
+            <div id="revenue-chart"></div>
+          </section>
+          <section class="panel p-won" aria-labelledby="won-h">
+            <div class="panel-head"><h2 id="won-h">Deals won</h2><span class="muted">Last 12 months</span></div>
+            <div id="won-chart"></div>
+          </section>
+          <section class="panel p-stages" aria-labelledby="sb-h">
+            <div class="panel-head"><h2 id="sb-h">Pipeline by stage</h2><span class="muted">Solid part is expected revenue</span></div>
+            <div class="sb" id="stages"></div>
+          </section>
+          <section class="panel p-funnel" aria-labelledby="fn-h">
+            <div class="panel-head"><h2 id="fn-h">Sales funnel</h2><span class="muted">Value of all deals that reached each stage</span></div>
+            <div class="steps" id="funnel"></div>
+          </section>
+        </div>
+        <div class="rail">
+          <section class="panel" aria-labelledby="fu-h">
+            <div class="panel-head"><h2 id="fu-h">Follow-ups</h2><span class="muted" id="fu-sum"></span></div>
+            <div class="scroll" id="followups"></div>
+          </section>
+          <section class="panel" aria-labelledby="act-h">
+            <div class="panel-head"><h2 id="act-h">Recent activity</h2></div>
+            <div class="scroll" id="activity"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen="pipeline" aria-labelledby="pipe-title" hidden>
+      <header class="page-head"><h1 id="pipe-title">Pipeline</h1></header>
+      <div class="panel board-strip" id="board-strip"></div>
+      <div class="board" id="board"></div>
+    </section>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>
+  const { fmt, ui, figures: F } = MOCK;
+  const $ = id => document.getElementById(id);
+
+  document.querySelector('.sidebar').innerHTML = `${ui.brand()}<nav aria-label="Main">${ui.nav()}</nav>`;
+  $('today').textContent = fmt.long(MOCK.TODAY);
+
+  // A 12-month sparkline of revenue won, for the "Won this month" figure.
+  const vals = MOCK.wonByMonth.map(m => m.value), peak = Math.max(...vals);
+  const pts = vals.map((v, i) => `${(i * 94 / 11 + 1).toFixed(1)},${(27 - v / peak * 24).toFixed(1)}`);
+  const spark = `<svg class="spark" viewBox="0 0 96 30" role="img" aria-label="Revenue won per month, last 12 months">
+    <polyline points="${pts.join(' ')}" fill="none" stroke="#04A57B" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${pts[11].split(',')[0]}" cy="${pts[11].split(',')[1]}" r="3.5" fill="#04A57B" stroke="#fff" stroke-width="2"/></svg>`;
+  const mini = `<div class="mini" aria-hidden="true">${MOCK.byStage.map(c => `<div style="flex:${c.value};background:${c.stage.color}"></div>`).join('')}</div>`;
+
+  $('strip').innerHTML = `
+    <div class="cell"><p class="label">Open pipeline</p><p class="fig">${fmt.money(F.openValue)}</p>${mini}<p class="sub">${fmt.plural(F.openCount, 'open deal')}</p></div>
+    <div class="cell"><p class="label">Expected revenue</p><p class="fig">${fmt.money(F.openExpected)}</p><span></span><p class="sub">Value times probability of close</p></div>
+    <div class="cell"><p class="label">Won this month</p><p class="fig">${fmt.money(F.wonValue)}</p>${spark}<p class="sub">${fmt.plural(F.wonCount, 'deal')}, ${fmt.money(F.lastMonthValue)} last month</p></div>
+    <div class="cell${F.overdue ? ' is-alert' : ''}"><p class="label">Overdue follow-ups</p><p class="fig">${F.overdue ? ui.icon('clock') : ''}${F.overdue}</p><span></span><p class="sub">${F.dueToday} more due today</p></div>`;
+
+  const maxStage = Math.max(...MOCK.byStage.map(s => s.value));
+  $('stages').innerHTML = MOCK.byStage.map(c => `
+    <div class="sb-row" data-tip="${c.stage.name}: ${fmt.money(c.value)} in ${fmt.plural(c.count, 'deal')}, ${fmt.money(c.expected)} expected">
+      <span class="sb-name"><span class="dot" style="background:${c.stage.color}"></span>${c.stage.name}</span>
+      <div class="sb-bar" style="width:${c.value / maxStage * 100}%; background: color-mix(in srgb, ${c.stage.color} 38%, white)"><div class="expected" style="width:${c.expected / c.value * 100}%; background:${c.stage.color}"></div></div>
+      <span class="sb-fig"><span class="num">${fmt.money(c.value)}</span>, <span class="num">${fmt.money(c.expected)}</span> expected, ${fmt.plural(c.count, 'deal')}</span>
+    </div>`).join('');
+
+  $('funnel').innerHTML = MOCK.funnel.map(f => `
+    <div data-tip="${f.stage.name}: ${fmt.plural(f.count, 'deal')} worth ${fmt.money(f.value)} reached this stage">
+      <div class="step-col"><div class="step-bar" style="height:${f.share}%; background:${f.stage.color}"></div></div>
+      <div class="step-label"><span class="name">${f.stage.name}<span class="share">${f.share}%</span></span>
+        <span class="num">${fmt.money(f.value)}</span><span class="num count">${fmt.plural(f.count, 'deal')}</span></div>
+    </div>`).join('');
+
+  $('fu-sum').textContent = `${MOCK.FOLLOW_UPS.length} to do`;
+  $('followups').innerHTML = ui.followUps();
+  $('activity').innerHTML = ui.activity();
+
+  // Pipeline
+  $('board-strip').innerHTML = `
+    <span><span class="label">Open pipeline</span><span class="num">${fmt.money(F.openValue)}</span></span>
+    <span><span class="label">Expected revenue</span><span class="num">${fmt.money(F.openExpected)}</span></span>
+    <span><span class="label">Open deals</span><span class="num">${F.openCount}</span></span>`;
+  $('board').innerHTML = MOCK.columns.map(c => `
+    <section aria-label="${c.stage.name}">
+      <header class="col-head">
+        <div class="col-title"><span class="dot" style="background:${c.stage.color}"></span><h2>${c.stage.name}</h2><span class="col-count num">${c.count}</span>
+          <button class="icon-button" type="button" aria-label="Add deal in ${c.stage.name}">${ui.icon('plus')}</button></div>
+        <div class="col-figs"><span class="num">${fmt.money(c.value)}</span><span class="muted"><span class="num">${fmt.money(c.expected)}</span> expected</span></div>
+        ${MOCK.OPEN.includes(c.stage.key) ? '' : '<p class="col-note">Closed in the last 90 days</p>'}
+      </header>
+      <ol class="cards">${c.deals.map(d => {
+        const late = MOCK.isLate(d);
+        return `<li class="card">
+          <a class="deal-link card-name" href="#" data-inert>${ui.esc(d.name)}</a>
+          <span class="card-org" title="${ui.esc(d.org)}">${ui.esc(d.org)}</span>
+          <div class="card-row"><span class="card-value">${fmt.money(d.value)}</span><span class="card-prob num">${d.prob}%</span>
+            <span class="card-date num${late ? ' is-late-text' : ''}">${fmt.date(d.close)}</span></div>
+          ${late ? ui.late() : ''}
+        </li>`;
+      }).join('')}</ol>
+    </section>`).join('');
+
+  MOCK.startScreens(screen => {
+    if (screen !== 'dashboard') return;
+    MOCK.lineChart($('revenue-chart'), {
+      label: 'Revenue won per month, last 12 months', height: 190, points: MOCK.revenuePoints,
+      color: '#04A57B', area: '#06D6A0', areaOpacity: 0.1, yFormat: fmt.moneyShort, endLabel: fmt.moneyShort,
+    });
+    MOCK.columnChart($('won-chart'), {
+      label: 'Deals won per month, last 12 months', height: 150, points: MOCK.wonPoints,
+      color: '#06D6A0', integer: true, maxWidth: 14, padLeft: 24, yFormat: v => v,
+    });
+  });
+</script>
+</body>
+</html>

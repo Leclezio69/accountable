@@ -1,0 +1,149 @@
+/* Shared by the three Accountable mockups: fonts, the colour tokens from docs/spec.md 2.7, and the pieces every mockup restyles. */
+
+@font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: block; }
+
+:root {
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --bg: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  --ink-muted: #4C727E;
+  --divider: #E3EAEC;
+  --hover: #F5F8F9;
+
+  --sea-green: #06D6A0;
+  --sea-green-line: #04A57B;
+  --sea-green-text: #037C5D;
+  --sea-green-tint: #D7F8F0;
+  --marigold: #FFC145;
+  --marigold-text: #8A6825;
+  --marigold-tint: #FFF5E1;
+  --coral: #F78C6B;
+  --coral-text: #A15B46;
+  --coral-tint: #FEEDE7;
+  --cerulean: #118AB2;
+  --cerulean-text: #0F7799;
+  --cerulean-tint: #D9ECF3;
+  --raspberry: #EF476F;
+  --raspberry-text: #C43A5B;
+  --raspberry-tint: #FCE2E8;
+  --sea-mist: #CDD8DB;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 14px/20px var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; border-radius: 6px; }
+
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+[hidden] { display: none !important; }
+
+/* Badges: stage colour as a dot on its tint, Midnight text. Won and Lost are filled. */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 10px 2px 8px; border-radius: 999px;
+  font: 500 12px/18px var(--font-sans); white-space: nowrap;
+}
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+.badge--new { background: var(--sea-green-tint); } .badge--new .dot { background: var(--sea-green); }
+.badge--qualified { background: var(--marigold-tint); } .badge--qualified .dot { background: var(--marigold); }
+.badge--proposal { background: var(--coral-tint); } .badge--proposal .dot { background: var(--coral); }
+.badge--negotiation { background: var(--cerulean-tint); } .badge--negotiation .dot { background: var(--cerulean); }
+.badge--won { background: var(--ink); color: var(--sea-mist); padding-left: 10px; }
+.badge--lost { background: var(--sea-mist); padding-left: 10px; }
+
+.late {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px 1px 6px; border-radius: 999px;
+  background: var(--raspberry-text); color: #FFFFFF;
+  font: 600 11px/18px var(--font-sans); white-space: nowrap;
+}
+.late .icon { width: 13px; height: 13px; stroke-width: 2.25; }
+.is-late-text { color: var(--raspberry-text); }
+
+/* Brand mark */
+.brand { display: flex; align-items: center; gap: 10px; font: 600 18px/24px var(--font-sans); letter-spacing: -0.01em; text-decoration: none; }
+.brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--sea-green); display: grid; place-items: center; color: var(--ink); }
+.brand-mark .icon { width: 18px; height: 18px; stroke-width: 2.5; }
+
+/* Charts */
+.chart { display: block; overflow: visible; }
+.chart .grid { stroke: var(--divider); stroke-width: 1; }
+.chart .tick { font: 400 11px var(--font-mono); fill: var(--ink-muted); }
+.chart .end-label { font: 500 12px var(--font-mono); fill: var(--ink); }
+.chart .band { cursor: default; }
+.chart .band .cross { stroke: var(--sea-mist); stroke-width: 1; opacity: 0; }
+.chart .band .hover-dot { opacity: 0; }
+.chart .band .hover-bar { opacity: 0; fill: var(--ink); fill-opacity: 0.05; }
+.chart .band:hover .cross, .chart .band:hover .hover-dot, .chart .band:hover .hover-bar { opacity: 1; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 500 12px/16px var(--font-sans); color: var(--ink-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; }
+
+/* Tooltip */
+.tip {
+  position: fixed; z-index: 50; pointer-events: none;
+  padding: 8px 10px; border-radius: 10px; max-width: 260px;
+  background: var(--panel); color: var(--ink);
+  font: 500 12px/16px var(--font-sans);
+  box-shadow: 0 6px 24px rgba(7, 59, 76, 0.16);
+}
+
+/* Follow-ups and activity lists, restyled by each mockup */
+.fu-item { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; }
+.fu-item input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--sea-green-text); }
+.fu-text { display: block; font-weight: 500; }
+.fu-on { display: block; font-size: 13px; color: var(--ink-muted); }
+.fu-on a, .act-on a { color: var(--cerulean-text); text-decoration: none; }
+.fu-on a:hover, .act-on a:hover { text-decoration: underline; }
+.fu-due { font-size: 12px; white-space: nowrap; color: var(--ink-muted); display: inline-flex; align-items: center; gap: 4px; }
+.fu-item.is-overdue .fu-due { color: var(--raspberry-text); font-weight: 500; }
+.fu-due .icon { width: 14px; height: 14px; }
+
+.act-item { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.act-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--bg); }
+.act-icon .icon { width: 16px; height: 16px; }
+.act-item[data-type="stage"] .act-icon { background: var(--cerulean-tint); }
+.act-item[data-type="customer"] .act-icon { background: var(--sea-green-tint); }
+.act-text { display: block; }
+.act-meta { display: block; font-size: 12px; color: var(--ink-muted); }
+.act-meta .num { white-space: nowrap; }
+
+.icon-button {
+  display: inline-grid; place-items: center; width: 30px; height: 30px;
+  border: 0; border-radius: 9px; background: transparent; color: var(--ink-muted); cursor: pointer;
+}
+.icon-button:hover { background: var(--hover); color: var(--ink); }
+.icon-button .icon { width: 16px; height: 16px; }
+
+.deal-link { text-decoration: none; }
+.deal-link:hover { text-decoration: underline; }

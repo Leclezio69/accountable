@@ -1,1 +1,1 @@
-The MVP is in design. `docs/intent.md` is agreed, and `docs/spec.md` has the requirements and the design, with concerns at the top still to be answered. No code has been written yet.
+The MVP is in design. `docs/intent.md` is agreed, and `docs/spec.md` has the requirements and the design, and all eight concerns at its top are agreed. Mockup 2, Midnight, is the chosen design for the dashboard and pipeline, and it is recorded in section 2.6 of the spec. The other two mockups stay in `docs/mockups/` for reference. No code has been written yet.

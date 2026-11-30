@@ -4,20 +4,20 @@ This spec turns `docs/intent.md` into requirements (what the MVP does) and a des
 
 ## Concerns
 
-These are the places where the intent leaves a gap or two of its rules pull against each other. Each one has a proposal, and the rest of the spec is written as if the proposal is accepted.
+These are the places where the intent leaves a gap or two of its rules pull against each other. All eight proposals were accepted on November 29, 2026, and the rest of the spec follows them.
 
-1. **Won and Lost columns grow without limit.** After a year of use, the Won column could hold hundreds of cards. That makes the board slow and hard to read. *Proposal:* the board's Won and Lost columns show the deals closed in the last 90 days, and say so. Every deal is still in the Deals table, and those two columns' totals cover what they show.
-2. **Changing a contact's organization.** A deal's main contact must work at the deal's organization, so moving a contact to another organization (or to none) breaks that rule for their deals. *Proposal:* they stop being the main contact on those deals, and the edit form says so, with the number of deals, before it saves.
-3. **Which contact a deal's entries follow.** *Proposal:* a contact's timeline shows the entries on every deal where they are the main contact *now*, including stage changes. If a deal's main contact changes, its entries move to the new contact's timeline. The alternative is to fix the contact when an entry is logged, which needs an extra column and gives odd results after a correction.
-4. **Entries Accountable writes itself.** These are stage changes and "Became a customer". *Proposal:* they can't be edited or deleted, so the timeline stays a true record. They're deleted along with their deal or contact.
-5. **What the funnel counts.** "How much value reaches each stage" needs to know how far a lost deal got. *Proposal:* each deal stores the furthest stage it has reached. The funnel counts every deal, of all time, at each stage up to that one, with Won as the last step. A deal lost at Proposal therefore counts at New, Qualified and Proposal.
+1. **Won and Lost columns grow without limit.** After a year of use, the Won column could hold hundreds of cards. That makes the board slow and hard to read. *Agreed:* the board's Won and Lost columns show the deals closed in the last 90 days, and say so. Every deal is still in the Deals table, and those two columns' totals cover what they show.
+2. **Changing a contact's organization.** A deal's main contact must work at the deal's organization, so moving a contact to another organization (or to none) breaks that rule for their deals. *Agreed:* they stop being the main contact on those deals, and the edit form says so, with the number of deals, before it saves.
+3. **Which contact a deal's entries follow.** *Agreed:* a contact's timeline shows the entries on every deal where they are the main contact *now*, including stage changes. If a deal's main contact changes, its entries move to the new contact's timeline. The alternative is to fix the contact when an entry is logged, which needs an extra column and gives odd results after a correction.
+4. **Entries Accountable writes itself.** These are stage changes and "Became a customer". *Agreed:* they can't be edited or deleted, so the timeline stays a true record. They're deleted along with their deal or contact.
+5. **What the funnel counts.** "How much value reaches each stage" needs to know how far a lost deal got. *Agreed:* each deal stores the furthest stage it has reached. The funnel counts every deal, of all time, at each stage up to that one, with Won as the last step. A deal lost at Proposal therefore counts at New, Qualified and Proposal.
 6. **Brand colours and contrast.** For small text, about 4.5:1 is needed. The brand's pairs fall short in three ways:
    - White text on Cerulean is 3.96:1, and white text on Raspberry is 3.62:1.
    - Sea Green, Marigold and Coral on white are 1.6 to 2.4:1, which is too light for text or thin lines.
 
-   *Proposal:* use the brand colours as fills, behind Midnight text, and for chart areas and dots. Use slightly darker shades of the same hues for small coloured text, the Delete button, the Late badge and the chart line. The shades and their measured ratios are in section 2.7.
-7. **Fonts without internet.** The brand takes its fonts from Google Fonts, but the app must work offline. *Proposal:* install the same three fonts from their Fontsource npm packages (`@fontsource/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono`). They're bundled with the app, so nothing is fetched at run time.
-8. **Reopening a won deal.** The intent says it keeps its close date. *Proposal:* its probability goes back to the new stage's usual figure, and its main contact stays a customer. Since the close date is usually in the past, the deal shows as Late straight away. That's on purpose, and it prompts a new date.
+   *Agreed:* use the brand colours as fills, behind Midnight text, and for chart areas and dots. Use slightly darker shades of the same hues for small coloured text, the Delete button, the Late badge and the chart line. The shades and their measured ratios are in section 2.7.
+7. **Fonts without internet.** The brand takes its fonts from Google Fonts, but the app must work offline. *Agreed:* install the same three fonts from their Fontsource npm packages (`@fontsource/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono`). They're bundled with the app, so nothing is fetched at run time.
+8. **Reopening a won deal.** The intent says it keeps its close date. *Agreed:* its probability goes back to the new stage's usual figure, and its main contact stays a customer. Since the close date is usually in the past, the deal shows as Late straight away. That's on purpose, and it prompts a new date.
 
 ## 1. Requirements
 
@@ -355,13 +355,25 @@ The API is JSON under `/api`. Writes return the saved record. Validation errors 
 
 All screens are laid out for laptop and desktop screens, 1280px wide and up, and still work at 1024px. If the board doesn't fit, it scrolls sideways inside its own area. The sidebar is 240px wide, and the content area has up to 1360px of width with 32px around it.
 
+**Sidebar**
+
+- Midnight fill with Sea Mist text, and the brand name in white.
+- The current section is a Sea Green pill with Midnight text. Hovered items get a faint Sea Mist wash.
+- Inside the sidebar the focus ring is Sea Green, since Cerulean is too dark to see on Midnight.
+
 **Dashboard**
 
-1. Page title "Dashboard", with today's date as an accent line in Instrument Serif, such as "Sunday, November 29, 2026".
-2. A row of four stat tiles (DASH-1). Figures are in JetBrains Mono. The follow-ups tile turns to the alert colour when anything is overdue.
-3. Revenue won as a line chart (about 7/12 of the width) and deals won as a bar chart (about 5/12).
-4. Pipeline by stage and the sales funnel, side by side.
-5. Follow-ups and recent activity, side by side.
+The dashboard sits on a 12-column grid with 24px gaps.
+
+1. Page title "Dashboard", with today's date as an accent line in Instrument Serif on the right, such as "Sunday, November 29, 2026".
+2. First row:
+   - **Open pipeline panel** (8 columns). It shows the open pipeline's value as the hero figure, with the count of open deals under it, and expected revenue beside it. Below them is one bar split into the four open stages, sized by value, with 2px gaps. Under the bar, four columns give each stage's name, count, value and expected revenue. This panel covers DASH-1's first two figures and DASH-4.
+   - **Two stat tiles stacked** (4 columns): Won this month and Overdue follow-ups. Each has an icon mark on the right. When anything is overdue, the follow-ups tile's figure and mark turn to the alert colour.
+3. Second row: revenue won as a line chart (8 columns), with a dot on every month and the latest month labelled at the line's end, and the sales funnel (4 columns).
+   - The funnel is a stack of tapered steps, each as wide as its share of New's value, with the stage's name, value, count and share beside it. Won is Midnight.
+4. Third row, three equal panels: deals won as a bar chart, follow-ups and recent activity.
+   - Follow-ups and recent activity are as tall as the bar chart, and their lists scroll inside them.
+   - The Overdue group's heading is in the alert colour, with a clock icon and its count.
 
 **Organizations, Contacts and Deals lists**
 
@@ -383,22 +395,29 @@ All screens are laid out for laptop and desktop screens, 1280px wide and up, and
 
 **Pipeline**
 
-1. Page title, with a header strip giving the open pipeline's total value, expected revenue and deal count.
-2. Six columns sitting on the page background. Each column header has:
-   - a dot in the stage's colour and the stage name
-   - the count, total value and expected revenue
-   - an Add deal button
+1. Page title, with the open pipeline's total value, expected revenue and deal count on the right of the same row.
+2. Six columns sitting on the page background. Each column header is a rounded block filled with the stage's tint, with Midnight text. Won is filled Midnight with Sea Mist text, and Lost is filled Sea Mist. Each header has:
+   - the stage name, the count and an Add deal button on the top line
+   - the total value in JetBrains Mono, large
+   - the expected revenue under it
 
    Won and Lost add the caption "Closed in the last 90 days".
-3. Cards are white, rounded, and have no outline. A card being dragged lifts with a shadow, and a gap opens where it will land.
+3. Cards are white, rounded, and have no outline. From top to bottom, each card shows:
+   - the value in JetBrains Mono, with the Late badge on the right when the deal is late
+   - the deal's name as a link, and its organization
+   - the close date (in the alert colour when late), and the probability as a short meter in the stage's colour with the percentage beside it. Won and Lost cards use a grey meter.
+4. A card being dragged lifts with a shadow, and a gap opens where it will land.
 
-**Decided by the mockups.** The next step makes three mockups, and the chosen one settles:
+**Chosen mockup.** On November 29, 2026, mockup 2, Midnight (`docs/mockups/2-midnight.html`), was chosen from three. Its screenshots are `2-midnight-dashboard.png` and `2-midnight-pipeline.png` in the same folder. The sidebar, dashboard and pipeline descriptions above follow it.
 
-- how the sidebar looks
-- how the dashboard's panels are arranged and its charts styled
-- how dense the cards and tables are
+Compared with the other two mockups, Midnight:
 
-Everything else in this section stays as written.
+- has the only dark sidebar, which frames the white panels and makes the current section easy to spot
+- leads the dashboard with the money in the open pipeline, shown large, with its split by stage in the same panel
+- fills the pipeline's column headers with the stage colours, so each column can be told apart at a glance, and Won and Lost stand out as closed
+- puts the value first on each card
+
+The other two mockups stay in `docs/mockups/` for reference. Where a mockup and this spec disagree, this spec wins. Tables weren't in the mockups, so they follow 2.7 as written.
 
 ### 2.7 Visual design
 
@@ -457,7 +476,10 @@ The tints are 16% of the colour on white:
 | Body and table text | Instrument Sans | 14/20, 400 |
 | Labels and captions | Instrument Sans | 12/16, 500 |
 | Accent line | Instrument Serif, italic | 20/28 |
-| Stat figures | JetBrains Mono | 28/36, 500 |
+| Open pipeline on the dashboard | JetBrains Mono | 52/60, 500 |
+| Stat figures | JetBrains Mono | 30/40, 500 |
+| Column totals on the board | JetBrains Mono | 20/28, 500 |
+| Card values | JetBrains Mono | 16/22, 500 |
 | Amounts, percentages, dates in tables | JetBrains Mono | 13/20, tabular figures |
 
 **Shape and space.**

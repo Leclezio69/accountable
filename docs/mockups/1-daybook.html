@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable mockup 1: Daybook</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Daybook: the day's follow-ups sit beside the numbers, in a light, airy frame. */
+  .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+
+  .sidebar { position: sticky; top: 0; height: 100vh; padding: 16px 0 16px 16px; }
+  .sidebar-panel { height: 100%; background: var(--panel); border-radius: 20px; padding: 22px 12px; display: flex; flex-direction: column; gap: 30px; }
+  .sidebar .brand { padding: 0 10px; }
+  .sidebar nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; text-decoration: none; font-weight: 500; color: var(--ink-muted); }
+  .nav-item:hover { background: var(--hover); color: var(--ink); }
+  .nav-item[aria-current] { background: var(--sea-green); color: var(--ink); }
+
+  .main { padding: 32px 32px 48px; max-width: 1360px; min-width: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 24px; }
+  h1 { font: 600 28px/36px var(--font-sans); letter-spacing: -0.015em; }
+  .accent { font: italic 400 22px/28px var(--font-serif); color: var(--ink-muted); margin-top: 2px; }
+
+  .panel { background: var(--panel); border-radius: 16px; padding: 22px 24px 24px; min-width: 0; }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+  .panel-head h2 { font: 600 16px/24px var(--font-sans); }
+  .panel-head .muted { font-size: 13px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+  .tile { background: var(--panel); border-radius: 16px; padding: 20px 24px 22px; }
+  .tile-label { font-weight: 500; color: var(--ink-muted); }
+  .tile-figure { font: 500 30px/40px var(--font-mono); letter-spacing: -0.02em; margin: 8px 0 4px; display: flex; align-items: center; gap: 10px; }
+  .tile-sub { font-size: 13px; color: var(--ink-muted); }
+  .tile.is-alert { background: var(--raspberry-tint); }
+  .tile.is-alert .tile-label, .tile.is-alert .tile-sub { color: var(--ink); }
+  .tile.is-alert .tile-figure { color: var(--raspberry-text); }
+  .tile.is-alert .tile-figure .icon { width: 24px; height: 24px; stroke-width: 2; }
+
+  .dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+  .p-followups { grid-column: 1 / span 5; grid-row: 1 / span 2; display: flex; flex-direction: column; height: 0; min-height: 100%; }
+  .p-revenue { grid-column: 6 / span 7; grid-row: 1; }
+  .p-won { grid-column: 6 / span 7; grid-row: 2; }
+  .p-stages { grid-column: 1 / span 7; }
+  .p-funnel { grid-column: 8 / span 5; }
+  .p-activity { grid-column: 1 / -1; }
+
+  .fu-scroll { flex: 1; min-height: 0; overflow: auto; margin: 0 -10px; padding: 0 10px; }
+  .fu-group + .fu-group { margin-top: 18px; }
+  .fu-title { display: flex; align-items: center; gap: 6px; font: 600 13px/20px var(--font-sans); padding: 0 8px 4px; }
+  .fu-title .icon { width: 15px; height: 15px; color: var(--raspberry-text); }
+  .fu-group:first-child .fu-title { color: var(--raspberry-text); }
+  .fu-count { margin-left: auto; font-size: 12px; color: var(--ink-muted); font-weight: 400; }
+  .fu-item { padding: 10px 8px; border-radius: 10px; }
+  .fu-item:hover { background: var(--hover); }
+
+  .sb { display: grid; gap: 22px; }
+  .sb-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) 128px; gap: 16px; align-items: center; }
+  .sb-name { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .sb-name .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .sb-name small { font: 400 12px/16px var(--font-sans); color: var(--ink-muted); margin-left: auto; }
+  .sb-bar { height: 20px; border-radius: 4px; display: flex; overflow: hidden; }
+  .sb-bar .expected { height: 100%; border-right: 2px solid var(--panel); }
+  .sb-figures { text-align: right; }
+  .sb-figures .num { display: block; font-size: 13px; }
+  .sb-figures .num + .num { color: var(--ink-muted); font-size: 12px; }
+  .p-stages { display: flex; flex-direction: column; }
+  .p-stages .sb { flex: 1; align-content: space-evenly; }
+  .p-stages .legend { margin-top: 20px; }
+
+  .fn { display: grid; gap: 6px; }
+  .fn-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 132px; gap: 14px; align-items: center; }
+  .fn-name { font-weight: 500; }
+  .fn-track { display: flex; justify-content: center; }
+  .fn-bar { height: 34px; border-radius: 6px; }
+  .fn-figures { text-align: right; }
+  .fn-figures > .num { display: block; font-size: 13px; }
+  .fn-figures small { display: block; font-size: 12px; color: var(--ink-muted); }
+
+  .p-activity .act-list { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(8, auto); grid-auto-flow: column; gap: 16px 40px; }
+
+  .board-figures { display: flex; gap: 32px; background: var(--panel); border-radius: 16px; padding: 14px 24px; }
+  .board-figures .label { display: block; font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+  .board-figures .num { font: 500 20px/28px var(--font-mono); }
+
+  .board { display: grid; grid-template-columns: repeat(6, minmax(168px, 1fr)); gap: 16px; align-items: start; overflow-x: auto; padding-bottom: 8px; }
+  .col-head { padding: 2px 4px 14px; }
+  .col-title { display: flex; align-items: center; gap: 8px; }
+  .col-title h2 { font: 600 15px/22px var(--font-sans); }
+  .col-title .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .col-count { font-size: 12px; line-height: 20px; background: var(--panel); border-radius: 999px; padding: 0 8px; }
+  .col-title .icon-button { margin-left: auto; background: var(--panel); }
+  .col-value { display: block; font: 500 15px/22px var(--font-mono); margin-top: 8px; }
+  .col-expected { display: block; font-size: 12px; color: var(--ink-muted); }
+  .col-note { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .card { position: relative; background: var(--panel); border-radius: 12px; padding: 14px; display: grid; gap: 2px; }
+  .card-name { font-weight: 600; padding-right: 30px; }
+  .card-org { font-size: 13px; color: var(--ink-muted); padding-right: 24px; }
+  .card-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+  .card-row + .card-row { margin-top: 4px; flex-wrap: wrap; justify-content: flex-start; }
+  .card-date { white-space: nowrap; margin-right: auto; }
+  .card-value { font: 500 14px/20px var(--font-mono); }
+  .card-prob, .card-date { font-size: 12px; color: var(--ink-muted); }
+  .card-date.is-late-text { color: var(--raspberry-text); font-weight: 500; }
+  .avatar { position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 10px/1 var(--font-sans); background: var(--bg); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar"><div class="sidebar-panel"></div></aside>
+  <main class="main">
+    <section data-screen="dashboard" aria-labelledby="dash-title">
+      <header class="page-head">
+        <div><h1 id="dash-title">Dashboard</h1><p class="accent" id="today"></p></div>
+      </header>
+      <div class="tiles" id="tiles"></div>
+      <div class="dash">
+        <section class="panel p-followups" aria-labelledby="fu-h">
+          <div class="panel-head"><h2 id="fu-h">Follow-ups</h2><span class="muted" id="fu-sum"></span></div>
+          <div class="fu-scroll" id="followups"></div>
+        </section>
+        <section class="panel p-revenue" aria-labelledby="rev-h">
+          <div class="panel-head"><h2 id="rev-h">Revenue won</h2><span class="muted">Last 12 months</span></div>
+          <div id="revenue-chart"></div>
+        </section>
+        <section class="panel p-won" aria-labelledby="won-h">
+          <div class="panel-head"><h2 id="won-h">Deals won</h2><span class="muted">Last 12 months</span></div>
+          <div id="won-chart"></div>
+        </section>
+        <section class="panel p-stages" aria-labelledby="sb-h">
+          <div class="panel-head"><h2 id="sb-h">Pipeline by stage</h2><span class="muted">Open deals</span></div>
+          <div class="sb" id="stages"></div>
+          <div class="legend"><span><i style="background: var(--ink-muted)"></i>Expected revenue</span><span><i style="background: color-mix(in srgb, var(--ink-muted) 38%, white)"></i>Rest of the value</span></div>
+        </section>
+        <section class="panel p-funnel" aria-labelledby="fn-h">
+          <div class="panel-head"><h2 id="fn-h">Sales funnel</h2><span class="muted">Value that reached each stage</span></div>
+          <div class="fn" id="funnel"></div>
+        </section>
+        <section class="panel p-activity" aria-labelledby="act-h">
+          <div class="panel-head"><h2 id="act-h">Recent activity</h2></div>
+          <div id="activity"></div>
+        </section>
+      </div>
+    </section>
+
+    <section data-screen="pipeline" aria-labelledby="pipe-title" hidden>
+      <header class="page-head">
+        <div><h1 id="pipe-title">Pipeline</h1><p class="accent" id="pipe-count"></p></div>
+        <div class="board-figures" id="board-figures"></div>
+      </header>
+      <div class="board" id="board"></div>
+    </section>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>
+  const { fmt, ui, figures: F } = MOCK;
+  const $ = id => document.getElementById(id);
+
+  document.querySelector('.sidebar-panel').innerHTML = `${ui.brand()}<nav aria-label="Main">${ui.nav()}</nav>`;
+  $('today').textContent = fmt.long(MOCK.TODAY);
+
+  $('tiles').innerHTML = `
+    <div class="tile"><p class="tile-label">Open pipeline</p><p class="tile-figure">${fmt.money(F.openValue)}</p><p class="tile-sub">${fmt.plural(F.openCount, 'open deal')}</p></div>
+    <div class="tile"><p class="tile-label">Expected revenue</p><p class="tile-figure">${fmt.money(F.openExpected)}</p><p class="tile-sub">Value times probability of close</p></div>
+    <div class="tile"><p class="tile-label">Won this month</p><p class="tile-figure">${fmt.money(F.wonValue)}</p><p class="tile-sub">${fmt.plural(F.wonCount, 'deal')}, ${fmt.money(F.lastMonthValue)} last month</p></div>
+    <div class="tile${F.overdue ? ' is-alert' : ''}"><p class="tile-label">Overdue follow-ups</p><p class="tile-figure">${F.overdue ? ui.icon('clock') : ''}${F.overdue}</p><p class="tile-sub">${F.dueToday} more due today</p></div>`;
+
+  $('fu-sum').textContent = `${MOCK.FOLLOW_UPS.length} to do`;
+  $('followups').innerHTML = ui.followUps();
+
+  $('stages').innerHTML = MOCK.byStage.map(c => `
+    <div class="sb-row" data-tip="${c.stage.name}: ${fmt.money(c.value)} in ${fmt.plural(c.count, 'deal')}, ${fmt.money(c.expected)} expected">
+      <span class="sb-name"><span class="dot" style="background:${c.stage.color}"></span>${c.stage.name}<small>${c.count}</small></span>
+      <div><div class="sb-bar" style="width:${c.value / Math.max(...MOCK.byStage.map(s => s.value)) * 100}%; background: color-mix(in srgb, ${c.stage.color} 38%, white)">
+        <div class="expected" style="width:${c.expected / c.value * 100}%; background:${c.stage.color}"></div></div></div>
+      <span class="sb-figures"><span class="num">${fmt.money(c.value)}</span><span class="num">${fmt.money(c.expected)} expected</span></span>
+    </div>`).join('');
+
+  $('funnel').innerHTML = MOCK.funnel.map(f => `
+    <div class="fn-row" data-tip="${f.stage.name}: ${fmt.plural(f.count, 'deal')} worth ${fmt.money(f.value)} reached this stage">
+      <span class="fn-name">${f.stage.name}</span>
+      <div class="fn-track"><div class="fn-bar" style="width:${f.share}%; background:${f.stage.color}"></div></div>
+      <span class="fn-figures"><span class="num">${fmt.money(f.value)}</span><small>${fmt.plural(f.count, 'deal')}, <span class="num">${f.share}%</span></small></span>
+    </div>`).join('');
+
+  $('activity').innerHTML = ui.activity();
+
+  // Pipeline
+  $('pipe-count').textContent = `${fmt.plural(F.openCount, 'open deal')}`;
+  $('board-figures').innerHTML = `
+    <div><span class="label">Open pipeline</span><span class="num">${fmt.money(F.openValue)}</span></div>
+    <div><span class="label">Expected revenue</span><span class="num">${fmt.money(F.openExpected)}</span></div>`;
+  $('board').innerHTML = MOCK.columns.map(c => `
+    <section class="column" aria-label="${c.stage.name}">
+      <header class="col-head">
+        <div class="col-title"><span class="dot" style="background:${c.stage.color}"></span><h2>${c.stage.name}</h2><span class="col-count num">${c.count}</span>
+          <button class="icon-button" type="button" aria-label="Add deal in ${c.stage.name}">${ui.icon('plus')}</button></div>
+        <span class="col-value">${fmt.money(c.value)}</span>
+        <span class="col-expected"><span class="num">${fmt.money(c.expected)}</span> expected</span>
+        ${MOCK.OPEN.includes(c.stage.key) ? '' : '<p class="col-note">Closed in the last 90 days</p>'}
+      </header>
+      <ol class="cards">${c.deals.map(d => {
+        const late = MOCK.isLate(d);
+        return `<li class="card">
+          <a class="deal-link card-name" href="#" data-inert>${ui.esc(d.name)}</a>
+          <span class="card-org">${ui.esc(d.org)}</span>
+          <span class="avatar" title="${ui.esc(d.contact)}" aria-label="Main contact: ${ui.esc(d.contact)}">${ui.initials(d.contact)}</span>
+          <div class="card-row"><span class="card-value">${fmt.money(d.value)}</span><span class="card-prob num">${d.prob}%</span></div>
+          <div class="card-row"><span class="card-date num${late ? ' is-late-text' : ''}">${fmt.date(d.close)}</span>${late ? ui.late() : ''}</div>
+        </li>`;
+      }).join('')}</ol>
+    </section>`).join('');
+
+  MOCK.startScreens(screen => {
+    if (screen !== 'dashboard') return;
+    MOCK.lineChart($('revenue-chart'), {
+      label: 'Revenue won per month, last 12 months', height: 230, points: MOCK.revenuePoints,
+      color: '#04A57B', area: '#06D6A0', areaOpacity: 0.14,
+      yFormat: fmt.moneyShort, endLabel: fmt.moneyShort,
+    });
+    MOCK.columnChart($('won-chart'), {
+      label: 'Deals won per month, last 12 months', height: 170, points: MOCK.wonPoints,
+      color: '#06D6A0', integer: true, yFormat: v => v,
+    });
+  });
+</script>
+</body>
+</html>
