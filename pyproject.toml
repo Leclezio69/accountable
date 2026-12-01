@@ -1,0 +1,30 @@
+[project]
+name = "accountable"
+version = "0.1.0"
+description = "Accountable's backend: the FastAPI app, its rules and its sample data"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "email-validator>=2.4.0",
+    "fastapi>=0.165.0",
+    "sqlalchemy>=2.1.9",
+    "uvicorn>=0.55.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "backend"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+# The plan pins httpx. Starlette 1.10 prefers httpx2 for its test client but still works with httpx.
+filterwarnings = ["ignore:Using .httpx. with .starlette.testclient. is deprecated"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]

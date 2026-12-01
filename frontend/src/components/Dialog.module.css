@@ -1,0 +1,75 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(7, 59, 76, 0.4);
+}
+
+.content {
+  position: fixed;
+  z-index: 41;
+  top: 50%;
+  left: 50%;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  padding: 28px;
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-lift);
+}
+
+.narrow {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.title {
+  margin-bottom: 20px;
+  font: 600 20px/28px var(--font-sans);
+}
+
+.narrow .title {
+  margin-bottom: 8px;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fields > :global(.wide) {
+  grid-column: 1 / -1;
+}
+
+.message {
+  color: var(--ink);
+}
+
+.error {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--raspberry-tint);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.narrow .error {
+  margin-top: 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.narrow .actions {
+  margin-top: 24px;
+}

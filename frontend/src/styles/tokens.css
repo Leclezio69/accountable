@@ -1,0 +1,36 @@
+/* Design tokens from docs/spec.md 2.7. Ratios are against white and --bg. */
+:root {
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --bg: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-muted: #4c727e;
+  --divider: #e3eaec;
+  --hover: #f5f8f9;
+
+  --sea-green: #06d6a0;
+  --sea-green-line: #04a57b;
+  --sea-green-text: #037c5d;
+  --sea-green-tint: #d7f8f0;
+  --marigold: #ffc145;
+  --marigold-text: #8a6825;
+  --marigold-tint: #fff5e1;
+  --coral: #f78c6b;
+  --coral-text: #a15b46;
+  --coral-tint: #feede7;
+  --cerulean: #118ab2;
+  --cerulean-text: #0f7799;
+  --cerulean-tint: #d9ecf3;
+  --raspberry: #ef476f;
+  --raspberry-text: #c43a5b;
+  --raspberry-tint: #fce2e8;
+  --sea-mist: #cdd8db;
+
+  --shadow-lift: 0 6px 24px rgba(7, 59, 76, 0.16);
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-control: 10px;
+}

@@ -1,0 +1,205 @@
+.headFigures {
+  display: flex;
+  gap: 40px;
+  margin: 0;
+}
+
+.headFigures dt {
+  font: 500 12px/16px var(--font-sans);
+  color: var(--ink-muted);
+}
+
+.headFigures dd {
+  margin: 0;
+  font: 500 22px/30px var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+/* If the board doesn't fit, it scrolls sideways inside its own area (spec 2.6). */
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(168px, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.columnHead {
+  margin-bottom: 12px;
+  padding: 14px 14px 16px;
+  border-radius: 14px;
+  color: var(--ink);
+}
+
+.head_won {
+  background: var(--ink);
+  color: var(--sea-mist);
+}
+
+.head_lost {
+  background: var(--sea-mist);
+}
+
+.columnTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.columnTitle h2 {
+  font: 600 15px/22px var(--font-sans);
+}
+
+.columnCount {
+  font-size: 12px;
+}
+
+.addButton {
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  color: inherit;
+}
+
+.addButton:hover {
+  background: rgba(255, 255, 255, 0.55);
+  color: inherit;
+}
+
+.head_won .addButton:hover {
+  background: rgba(205, 216, 219, 0.15);
+}
+
+.head_won :focus-visible {
+  outline-color: var(--sea-green);
+}
+
+.columnValue {
+  display: block;
+  margin-top: 10px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.columnExpected {
+  display: block;
+  font-size: 12px;
+}
+
+.columnNote {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+/* The list fills the column, so a card can be dropped anywhere in it. */
+.cards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+  padding-bottom: 24px;
+}
+
+.card {
+  display: grid;
+  gap: 2px;
+  padding: 14px 14px 12px;
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  cursor: grab;
+  touch-action: none;
+}
+
+.card:hover .cardName {
+  text-decoration: underline;
+}
+
+/* The gap where the lifted card will land. */
+.placeholder {
+  background: rgba(7, 59, 76, 0.06);
+}
+
+.placeholder > * {
+  visibility: hidden;
+}
+
+.lifted {
+  box-shadow: var(--shadow-lift);
+  cursor: grabbing;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.cardValue {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.cardName {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cardOrg {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.cardFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.cardDate {
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.lateDate {
+  color: var(--raspberry-text);
+  font-weight: 500;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+}
+
+.meterTrack {
+  width: 36px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--divider);
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}

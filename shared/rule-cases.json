@@ -1,0 +1,83 @@
+{
+  "about": "Cases for the rules that exist in both backend/rules.py and frontend/src/lib. pytest and Vitest both read this file, so the two sides can't drift apart.",
+  "usual_probability": {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0
+  },
+  "expected_revenue_total": [
+    { "case": "no deals", "deals": [], "total": 0 },
+    { "case": "one deal", "deals": [{ "value": 12500, "probability": 25 }], "total": 3125 },
+    { "case": "a half goes up", "deals": [{ "value": 1, "probability": 50 }], "total": 1 },
+    { "case": "just under a half goes down", "deals": [{ "value": 1, "probability": 49 }], "total": 0 },
+    {
+      "case": "rounded once, on the total, not deal by deal",
+      "deals": [
+        { "value": 1, "probability": 50 },
+        { "value": 1, "probability": 50 },
+        { "value": 1, "probability": 50 }
+      ],
+      "total": 2
+    },
+    {
+      "case": "cents from several deals add up before rounding",
+      "deals": [
+        { "value": 1001, "probability": 40 },
+        { "value": 1001, "probability": 40 }
+      ],
+      "total": 801
+    },
+    {
+      "case": "won and lost",
+      "deals": [
+        { "value": 31500, "probability": 100 },
+        { "value": 11000, "probability": 0 }
+      ],
+      "total": 31500
+    },
+    {
+      "case": "the mockup's open pipeline",
+      "deals": [
+        { "value": 18000, "probability": 10 },
+        { "value": 64000, "probability": 10 },
+        { "value": 9500, "probability": 10 },
+        { "value": 42000, "probability": 10 },
+        { "value": 7500, "probability": 10 },
+        { "value": 12000, "probability": 10 },
+        { "value": 56000, "probability": 25 },
+        { "value": 31000, "probability": 25 },
+        { "value": 38500, "probability": 25 },
+        { "value": 22500, "probability": 30 },
+        { "value": 27000, "probability": 25 },
+        { "value": 19500, "probability": 25 },
+        { "value": 118000, "probability": 40 },
+        { "value": 74000, "probability": 50 },
+        { "value": 33500, "probability": 50 },
+        { "value": 48000, "probability": 50 },
+        { "value": 26000, "probability": 50 },
+        { "value": 15500, "probability": 50 },
+        { "value": 142000, "probability": 75 },
+        { "value": 88500, "probability": 75 },
+        { "value": 61500, "probability": 75 },
+        { "value": 52000, "probability": 75 },
+        { "value": 24000, "probability": 75 }
+      ],
+      "total": 486750
+    }
+  ],
+  "late": [
+    { "case": "open and due yesterday", "stage": "proposal", "close_date": "2026-11-28", "today": "2026-11-29", "late": true },
+    { "case": "open and due today", "stage": "proposal", "close_date": "2026-11-29", "today": "2026-11-29", "late": false },
+    { "case": "open and due tomorrow", "stage": "new", "close_date": "2026-11-30", "today": "2026-11-29", "late": false },
+    { "case": "new is open", "stage": "new", "close_date": "2026-10-01", "today": "2026-11-29", "late": true },
+    { "case": "qualified is open", "stage": "qualified", "close_date": "2026-10-01", "today": "2026-11-29", "late": true },
+    { "case": "negotiation is open", "stage": "negotiation", "close_date": "2026-10-01", "today": "2026-11-29", "late": true },
+    { "case": "won is never late", "stage": "won", "close_date": "2026-10-01", "today": "2026-11-29", "late": false },
+    { "case": "lost is never late", "stage": "lost", "close_date": "2026-10-01", "today": "2026-11-29", "late": false },
+    { "case": "across a year end", "stage": "qualified", "close_date": "2026-12-31", "today": "2027-01-01", "late": true },
+    { "case": "a leap day", "stage": "negotiation", "close_date": "2028-02-28", "today": "2028-02-29", "late": true }
+  ]
+}

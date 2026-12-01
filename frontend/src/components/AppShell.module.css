@@ -1,0 +1,12 @@
+.app {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.main {
+  width: 100%;
+  max-width: calc(1360px + 64px);
+  min-width: 0;
+  padding: 32px;
+}

@@ -1,0 +1,97 @@
+.timeline {
+  display: grid;
+  gap: 4px;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+}
+
+.entry + .entry {
+  border-top: 1px solid var(--divider);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.stage_change {
+  background: var(--cerulean-tint);
+}
+
+.became_customer {
+  background: var(--sea-green-tint);
+}
+
+.body {
+  min-width: 0;
+}
+
+.description {
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.meta time {
+  white-space: nowrap;
+}
+
+.followUp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.done input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--sea-green-text);
+}
+
+.due {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.overdue .due {
+  color: var(--raspberry-text);
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  gap: 2px;
+}
+
+.quiet {
+  padding: 16px 0;
+  color: var(--ink-muted);
+}

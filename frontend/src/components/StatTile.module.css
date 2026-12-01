@@ -1,0 +1,46 @@
+.tile {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  padding: 22px 24px;
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  min-width: 0;
+}
+
+.label {
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.figure {
+  margin: 6px 0 2px;
+  font-size: 30px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--sea-green-tint);
+  color: var(--ink);
+}
+
+.alert .figure {
+  color: var(--raspberry-text);
+}
+
+.alert .mark {
+  background: var(--raspberry-text);
+  color: #ffffff;
+}

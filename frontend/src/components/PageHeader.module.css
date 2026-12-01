@@ -1,0 +1,26 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+  min-height: 40px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.meta {
+  color: var(--ink-muted);
+  font: 400 16px/24px var(--font-mono);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
