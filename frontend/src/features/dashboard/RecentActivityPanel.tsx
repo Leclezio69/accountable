@@ -24,7 +24,7 @@ export function RecentActivityPanel({ dashboard }: { dashboard: Dashboard }) {
                 <div>
                   <p>{entry.description}</p>
                   <p className={styles.activityMeta}>
-                    {where(entry, {})} · <span className="num">{formatDateTime(entry.occurred_at)}</span>
+                    {where(entry, {})}, <span className="num">{formatDateTime(entry.occurred_at)}</span>
                   </p>
                 </div>
               </li>

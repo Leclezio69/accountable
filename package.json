@@ -11,7 +11,7 @@
     "test": "npm run test:frontend && npm run test:backend && npm run test:e2e",
     "test:frontend": "npm run test --workspace frontend",
     "test:backend": "uv run pytest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test --forbid-only"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

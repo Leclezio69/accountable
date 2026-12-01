@@ -1,10 +1,11 @@
+/* The right side sits on the title's baseline, as in the chosen mockup: the pipeline's figure labels line up with
+   the title and their numbers hang below. */
 .header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   gap: 24px;
   margin-bottom: 24px;
-  min-height: 40px;
 }
 
 .titleRow {

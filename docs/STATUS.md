@@ -37,7 +37,7 @@ This replaces every record with fresh sample data dated from today. It works whi
 npm test
 ```
 
-This runs the frontend tests (type check and Vitest), then the backend tests (pytest), then the end-to-end tests (Playwright, in Chrome), and stops at the first failure. Each part can also be run alone with `npm run test:frontend`, `npm run test:backend` or `npm run test:e2e`.
+This runs the frontend tests (type check and Vitest), then the backend tests (pytest), then the end-to-end tests (Playwright, in Chrome), and stops at the first failure. A test left marked `.only` counts as a failure, so a forgotten one can't quietly skip the rest. Each part can also be run alone with `npm run test:frontend`, `npm run test:backend` or `npm run test:e2e`.
 
 The end-to-end tests start their own backend on port 8001 and frontend on port 5174, with their own database at `data/e2e.db`, so they never touch your data and can run while `npm run dev` is running.
 
@@ -51,6 +51,7 @@ The end-to-end tests start their own backend on port 8001 and frontend on port 5
 - **Phase 6, pipeline:** the board with drag and drop, instant totals, Add deal per column, and failed moves put back.
 - **Phase 7, dashboard:** the open pipeline panel, stat tiles, revenue line chart, deals won bar chart, funnel, follow-ups and recent activity.
 - **Phase 8, finish:** the smoke test covers every page, the labels, the name links and working offline.
+- **Mockup check (criterion 7):** the dashboard and pipeline were compared with `docs/mockups/2-midnight.html` in Playwright at 1440px wide, using the sample data as of the mockup's date. They match to within 2px. The page margins (32px) and the label size (12/16) follow the spec rather than the mockup. The sample data itself differs a little: it has 15 open follow-ups rather than 13, and logs the deal won today at 8:40 AM rather than 10:42 AM.
 
 ## Not checked by the tests
 
