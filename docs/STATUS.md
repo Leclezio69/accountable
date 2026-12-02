@@ -1,6 +1,6 @@
 # Status
 
-The MVP in `docs/spec.md` is built, following the eight phases of `docs/plan.md`, and `npm test` passes. What's left is the walk-through by a person in a real browser (success criterion 8), and checking Edge, Safari and Firefox by hand (RUN-3).
+The MVP, from `docs/changes/mvp/intent.md`, is built, following the eight phases of `docs/changes/mvp/plan.md`, and `npm test` passes. What's left is the walk-through by a person in a real browser (success criterion 8), and checking Edge, Safari and Firefox by hand (RUN-3).
 
 ## Install (once)
 
