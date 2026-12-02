@@ -8,6 +8,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today.
 
 - `docs/spec.md`: what Accountable is and does, and how it's built
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: how code is written in this repo. Follow it in every change
 - `docs/STATUS.md`: how to run it and what's done so far
 - `docs/REVIEW.md`: how changes are reviewed
 - `docs/changes/<branch name>/`: one folder for each change
