@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { LateBadge } from '../../components/Badge';
 import { formatDate, formatMoney } from '../../lib/format';
 import { isOpenStage, STAGE_INFO } from '../../lib/stages';
@@ -16,17 +16,23 @@ export function DealCardBody({ deal }: { deal: Deal }) {
         <span className={`num ${styles.cardValue}`}>{formatMoney(deal.value)}</span>
         {deal.late && <LateBadge />}
       </div>
-      <Link to={`/deals/${deal.id}`} className={styles.cardName} draggable={false}>
-        {deal.name}
+      <Link to={`/deals/${deal.id}`} className={styles.cardLink} draggable={false}>
+        {/* The space keeps the link's name readable as "Name Organization"; the grid doesn't show it. */}
+        <span className={styles.cardName}>{deal.name}</span>{' '}
+        <span className={styles.cardOrg}>{deal.organization_name}</span>
       </Link>
-      <span className={styles.cardOrg}>{deal.organization_name}</span>
       <div className={styles.cardFoot}>
-        <span className={`num ${styles.cardDate} ${deal.late ? styles.lateDate : ''}`}>{formatDate(deal.close_date)}</span>
+        <span className={`num ${styles.cardDate} ${deal.late ? styles.lateDate : ''}`}>
+          {formatDate(deal.close_date)}
+        </span>
         <span className={styles.meter} aria-label={`Probability of close ${deal.probability}%`}>
           <span className={styles.meterTrack} aria-hidden="true">
             <span
               className={styles.meterFill}
-              style={{ width: `${deal.probability}%`, background: open ? STAGE_INFO[deal.stage].color : 'var(--ink-muted)' }}
+              style={{
+                width: `${deal.probability}%`,
+                background: open ? STAGE_INFO[deal.stage].color : 'var(--ink-muted)',
+              }}
             />
           </span>
           <span className="num" aria-hidden="true">
@@ -40,11 +46,11 @@ export function DealCardBody({ deal }: { deal: Deal }) {
 
 /**
  * A card that can be dragged. A drag starts only after the pointer moves a few pixels, so a short click opens
- * the deal (PIPE-3). Keyboard users open the deal by its link and change the stage in its form (spec 2.8).
+ * the deal (PIPE-3). The card's link covers the whole card, so a click anywhere on it is a click on the link,
+ * and keyboard users reach the same link with Tab. They change the stage in the deal's form (spec 2.8).
  */
 export function DealCard({ deal }: { deal: Deal }) {
   const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({ id: deal.id });
-  const navigate = useNavigate();
   return (
     <li
       ref={setNodeRef}
@@ -52,9 +58,6 @@ export function DealCard({ deal }: { deal: Deal }) {
       style={{ transform: CSS.Translate.toString(transform), transition }}
       data-deal-id={deal.id}
       {...listeners}
-      onClick={(event) => {
-        if (!(event.target as HTMLElement).closest('a')) navigate(`/deals/${deal.id}`);
-      }}
     >
       <DealCardBody deal={deal} />
     </li>

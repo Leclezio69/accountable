@@ -14,7 +14,12 @@ async function everyPage(api: Api): Promise<string[]> {
   const [organization] = await api.get('/organizations');
   const [contact] = await api.get('/contacts');
   const [deal] = await api.get('/deals');
-  return [...SECTIONS.map((s) => s.path), `/organizations/${organization.id}`, `/contacts/${contact.id}`, `/deals/${deal.id}`];
+  return [
+    ...SECTIONS.map((s) => s.path),
+    `/organizations/${organization.id}`,
+    `/contacts/${contact.id}`,
+    `/deals/${deal.id}`,
+  ];
 }
 
 async function settle(page: Page) {
@@ -27,36 +32,52 @@ async function settle(page: Page) {
  * counts its visible placeholder and icon as its label; its full name is in a screen-reader label.
  */
 async function labelProblems(page: Page): Promise<string[]> {
+  // Playwright sends this function to the browser on its own, so its helpers have to be defined inside it.
   return page.evaluate(() => {
+    type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
     const visible = (el: Element) => {
       const box = el.getBoundingClientRect();
       const style = getComputedStyle(el);
       return box.width > 1 && box.height > 1 && style.visibility !== 'hidden' && !el.closest('.sr-only');
     };
-    const problems: string[] = [];
-    for (const field of document.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')) {
-      if (field.type === 'hidden' || !visible(field)) continue;
+
+    const hasVisibleLabel = (field: FormField) => {
       const labels = [...(field.labels ?? [])];
       const named = field.getAttribute('aria-label') || labels.some((label) => label.textContent?.trim());
       const shownLabel = labels.some((label) => visible(label) && label.innerText.trim().length > 0);
       const searchWithPlaceholder = field.type === 'search' && Boolean((field as HTMLInputElement).placeholder);
-      if (!named || !(shownLabel || searchWithPlaceholder)) problems.push(`field without a visible label: ${field.outerHTML.slice(0, 120)}`);
-    }
-    for (const button of document.querySelectorAll('button, [role="button"]')) {
-      if (!visible(button)) continue;
+      return Boolean(named) && (shownLabel || searchWithPlaceholder);
+    };
+
+    const buttonName = (button: Element) => {
       const labelledBy = button.getAttribute('aria-labelledby');
-      const name =
+      return (
         button.getAttribute('aria-label') ||
         (labelledBy && document.getElementById(labelledBy)?.textContent) ||
         button.textContent?.trim() ||
-        button.getAttribute('title');
-      if (!name) problems.push(`button without a name: ${button.outerHTML.slice(0, 120)}`);
-    }
-    return problems;
+        button.getAttribute('title')
+      );
+    };
+
+    const fields = [...document.querySelectorAll<FormField>('input, select, textarea')].filter(
+      (field) => field.type !== 'hidden' && visible(field),
+    );
+    const buttons = [...document.querySelectorAll('button, [role="button"]')].filter(visible);
+    return [
+      ...fields
+        .filter((field) => !hasVisibleLabel(field))
+        .map((field) => `field without a visible label: ${field.outerHTML.slice(0, 120)}`),
+      ...buttons
+        .filter((button) => !buttonName(button))
+        .map((button) => `button without a name: ${button.outerHTML.slice(0, 120)}`),
+    ];
   });
 }
 
-test('the app opens on the Dashboard, and each sidebar link opens its section and marks it as current', async ({ page }) => {
+test('the app opens on the Dashboard, and each sidebar link opens its section and marks it as current', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });
@@ -80,7 +101,9 @@ test('every page, including a record page of each kind, loads without console er
   await page.goto(`/organizations/${organization.id}`);
   await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toBeVisible();
   // Each record page links to the others, so the section stays marked while a record is open.
-  await expect(page.getByRole('navigation', { name: 'Main' }).locator('[aria-current="page"]')).toHaveText('Organizations');
+  await expect(page.getByRole('navigation', { name: 'Main' }).locator('[aria-current="page"]')).toHaveText(
+    'Organizations',
+  );
 });
 
 test.describe('a link to a missing record', () => {
@@ -156,7 +179,10 @@ test('every page and every form dialog has visible labels and named buttons', as
   expect(await labelProblems(page), 'Edit activity').toEqual([]);
 });
 
-test('with every request outside this computer blocked, every page loads and the three fonts are in use', async ({ page, api }) => {
+test('with every request outside this computer blocked, every page loads and the three fonts are in use', async ({
+  page,
+  api,
+}) => {
   const outside: string[] = [];
   await page.route('**/*', (route) => {
     const { hostname } = new URL(route.request().url());
@@ -174,7 +200,11 @@ test('with every request outside this computer blocked, every page loads and the
   await settle(page);
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...new Set([...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family.replace(/["']/g, '')))];
+    return [
+      ...new Set(
+        [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family.replace(/["']/g, '')),
+      ),
+    ];
   });
   expect(loaded).toEqual(expect.arrayContaining(['Instrument Sans', 'Instrument Serif', 'JetBrains Mono']));
   const used = await page.evaluate(() => ({

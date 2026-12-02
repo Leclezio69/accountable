@@ -39,7 +39,9 @@ function setup() {
   const a = deal(1, 'new', 0);
   const b = deal(2, 'new', 1);
   client.setQueryData(dealKeys.list, [a, b]);
-  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
   const { result } = renderHook(() => useMoveDeal(), { wrapper });
   const stageOf = (id: number) => client.getQueryData<Deal[]>(dealKeys.list)?.find((d) => d.id === id)?.stage;
   // Both cards go to the bottom of Proposal, the second dropped while the first is still being saved.

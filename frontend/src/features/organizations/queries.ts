@@ -81,7 +81,9 @@ export function useDeleteOrganization() {
     onSuccess: (_, id) => {
       // The record is gone, so refresh everything except its own page, timeline and counts. Asking for those
       // again would only get a 404 while its page moves on. Don't wait, so the page can move on first.
-      void queryClient.invalidateQueries({ predicate: (query) => !(query.queryKey[0] === 'organizations' && query.queryKey[1] === id) });
+      void queryClient.invalidateQueries({
+        predicate: (query) => !(query.queryKey[0] === 'organizations' && query.queryKey[1] === id),
+      });
     },
   });
 }

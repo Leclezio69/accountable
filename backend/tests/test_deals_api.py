@@ -83,15 +83,24 @@ def test_a_main_contact_from_another_organization_is_rejected(client, make):
 def test_the_list_includes_names_expected_revenue_and_the_late_flag(client, make):
     org = make.org("Tallgrass Outfitters")
     jordan = make.contact("Jordan Pike", org)
-    make.deal(org, stage="proposal", value=33_500, main_contact_id=jordan, name="Point of sale upgrade",
-              close_date=TODAY - timedelta(days=16))
+    make.deal(
+        org,
+        stage="proposal",
+        value=33_500,
+        main_contact_id=jordan,
+        name="Point of sale upgrade",
+        close_date=TODAY - timedelta(days=16),
+    )
     make.deal(org, stage="won", value=29_000, name="Ecommerce storefront", close_date=TODAY - timedelta(days=100))
     make.deal(org, stage="new", value=7_500, name="On time", close_date=TODAY)
 
     rows = {row["name"]: row for row in client.get("/api/deals").json()}
     late = rows["Point of sale upgrade"]
     assert (late["organization_name"], late["main_contact_name"], late["expected_revenue"], late["late"]) == (
-        "Tallgrass Outfitters", "Jordan Pike", 16_750, True,
+        "Tallgrass Outfitters",
+        "Jordan Pike",
+        16_750,
+        True,
     )
     assert rows["Ecommerce storefront"]["late"] is False
     assert rows["On time"]["late"] is False

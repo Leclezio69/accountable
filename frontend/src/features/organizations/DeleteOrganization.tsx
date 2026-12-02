@@ -17,7 +17,13 @@ export function DeleteOrganization({ organization, onClose, onDeleted }: DeleteO
   const { data: impact, error: impactError } = useOrganizationImpact(organization.id, remove.isIdle || remove.isError);
   const [error, setError] = useState<string | null>(null);
 
-  const linked = impact && listCounts([[impact.contacts, 'contact'], [impact.deals, 'deal'], [impact.activities, 'activity', 'activities']]);
+  const linked =
+    impact &&
+    listCounts([
+      [impact.contacts, 'contact'],
+      [impact.deals, 'deal'],
+      [impact.activities, 'activity', 'activities'],
+    ]);
   const consequences = impact ? (linked ? `This also deletes ${linked}.` : 'Nothing else is deleted.') : undefined;
 
   const confirm = async () => {

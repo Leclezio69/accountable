@@ -36,7 +36,9 @@ async function readJson(response: Response): Promise<unknown> {
 function toFieldErrors(value: unknown): FieldErrors {
   if (!value || typeof value !== 'object') return {};
   return Object.fromEntries(
-    Object.entries(value as Record<string, unknown>).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+    Object.entries(value as Record<string, unknown>).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string',
+    ),
   );
 }
 
@@ -89,7 +91,10 @@ export function isNotFound(error: unknown): boolean {
  * Splits a failed save into errors shown next to the form's fields, and a message for the whole form when
  * something went wrong that no field shows.
  */
-export function formErrors(error: unknown, shownFields: readonly string[]): { fields: FieldErrors; message: string | null } {
+export function formErrors(
+  error: unknown,
+  shownFields: readonly string[],
+): { fields: FieldErrors; message: string | null } {
   if (!(error instanceof ApiError)) return { fields: {}, message: errorMessage(error) };
   const fields = Object.fromEntries(Object.entries(error.fields).filter(([field]) => shownFields.includes(field)));
   const unshown = Object.keys(error.fields).length > Object.keys(fields).length;

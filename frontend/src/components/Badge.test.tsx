@@ -5,7 +5,14 @@ import { LateBadge, StageBadge, StatusBadge } from './Badge';
 
 describe('badges', () => {
   it.each(STAGES)('the %s stage badge shows its name', (stage) => {
-    const names = { new: 'New', qualified: 'Qualified', proposal: 'Proposal', negotiation: 'Negotiation', won: 'Won', lost: 'Lost' };
+    const names = {
+      new: 'New',
+      qualified: 'Qualified',
+      proposal: 'Proposal',
+      negotiation: 'Negotiation',
+      won: 'Won',
+      lost: 'Lost',
+    };
     render(<StageBadge stage={stage} />);
     expect(screen.getByText(names[stage])).toBeInTheDocument();
   });

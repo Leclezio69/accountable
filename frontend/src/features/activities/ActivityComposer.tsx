@@ -6,7 +6,12 @@ import { ACTIVITY_FIELDS, ActivityFields, type ActivityFormState } from './Activ
 import { useLogActivity } from './queries';
 import styles from './ActivityComposer.module.css';
 
-const blank = (): ActivityFormState => ({ type: 'note', description: '', when: toLocalInputValue(new Date()), follow_up_date: '' });
+const blank = (): ActivityFormState => ({
+  type: 'note',
+  description: '',
+  when: toLocalInputValue(new Date()),
+  follow_up_date: '',
+});
 
 /** How often "When" catches up with the clock until it's changed by hand. */
 const CLOCK_TICK_MS = 10_000;

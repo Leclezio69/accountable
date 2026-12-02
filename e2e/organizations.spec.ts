@@ -14,7 +14,10 @@ test('add, search, sort, edit and delete an organization', async ({ page, api })
   await search(page, name.toLowerCase().slice(2));
   const row = page.getByRole('row', { name: new RegExp(name) });
   await expect(row).toBeVisible();
-  await expect(row.getByRole('link', { name: 'acme-aerospace.example' })).toHaveAttribute('href', 'https://acme-aerospace.example');
+  await expect(row.getByRole('link', { name: 'acme-aerospace.example' })).toHaveAttribute(
+    'href',
+    'https://acme-aerospace.example',
+  );
 
   // Sorting: ascending first, then descending.
   await search(page, '');
@@ -104,7 +107,10 @@ test("the organization's page shows its contacts, its deals and one timeline", a
 
   await page.goto(`/organizations/${org.id}`);
   await expect(page.getByRole('heading', { level: 1, name: org.name })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'linked-co.example' })).toHaveAttribute('href', 'https://linked-co.example');
+  await expect(page.getByRole('link', { name: 'linked-co.example' })).toHaveAttribute(
+    'href',
+    'https://linked-co.example',
+  );
 
   const contacts = page.getByRole('region', { name: 'Contacts' });
   await expect(contacts.getByRole('link', { name: contact.name })).toBeVisible();

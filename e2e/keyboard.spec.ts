@@ -13,7 +13,9 @@ test("Tab reaches a row's Edit button, with focus visible", async ({ page, api }
   await expect(edit).toHaveCSS('outline-color', 'rgb(17, 138, 178)');
 });
 
-test('Enter submits the form, Escape closes the dialog, and focus returns to the button that opened it', async ({ page }) => {
+test('Enter submits the form, Escape closes the dialog, and focus returns to the button that opened it', async ({
+  page,
+}) => {
   const name = unique('Keyed In');
   await page.goto('/organizations');
   const add = page.getByRole('button', { name: 'Add organization' });

@@ -14,7 +14,17 @@ import {
   type ColumnDef,
   type RowData,
 } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Pencil, Plus, Search, Trash } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+  Pencil,
+  Plus,
+  Search,
+  Trash,
+} from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { formatCount } from '../lib/format';
 import styles from './DataTable.module.css';
@@ -191,7 +201,11 @@ export function DataTable<T extends RowData>({
                       >
                         <button type="button" className={styles.sort} onClick={header.column.getToggleSortingHandler()}>
                           {column.header}
-                          <SortIcon size={14} aria-hidden="true" className={sorted ? styles.sortActive : styles.sortIdle} />
+                          <SortIcon
+                            size={14}
+                            aria-hidden="true"
+                            className={sorted ? styles.sortActive : styles.sortIdle}
+                          />
                         </button>
                       </th>
                     );
@@ -214,7 +228,12 @@ export function DataTable<T extends RowData>({
                       </td>
                     ))}
                     <td className={styles.actions}>
-                      <button type="button" className="icon-button" aria-label={`Edit ${label}`} onClick={() => onEdit(record)}>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`Edit ${label}`}
+                        onClick={() => onEdit(record)}
+                      >
                         <Pencil size={16} aria-hidden="true" />
                       </button>
                       <button

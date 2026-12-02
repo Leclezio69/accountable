@@ -22,8 +22,22 @@ export function FunnelChart({ steps }: { steps: FunnelStep[] }) {
   return (
     <div className={styles.funnel}>
       <div className={styles.funnelShapes} aria-hidden="true">
-        <RechartsFunnel responsive width="100%" height={height} margin={{ top: 0, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
-          <Funnel dataKey="plotted" nameKey="name" data={data} lastShapeType="rectangle" isAnimationActive={false} stroke="none" shape={Step}>
+        <RechartsFunnel
+          responsive
+          width="100%"
+          height={height}
+          margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+          accessibilityLayer={false}
+        >
+          <Funnel
+            dataKey="plotted"
+            nameKey="name"
+            data={data}
+            lastShapeType="rectangle"
+            isAnimationActive={false}
+            stroke="none"
+            shape={Step}
+          >
             {data.map((step) => (
               <Cell key={step.stage} fill={STAGE_INFO[step.stage].color} />
             ))}

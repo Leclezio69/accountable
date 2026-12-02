@@ -39,7 +39,11 @@ function renderTable(data: Org[] = someOrgs, extra: Partial<Parameters<typeof Da
   return handlers;
 }
 
-const names = () => screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent);
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0].textContent);
 
 describe('DataTable', () => {
   it('starts sorted by name, A to Z, whatever the case', () => {
@@ -144,7 +148,13 @@ describe('DataTable', () => {
 
 describe('DataTable paging when its rows change', () => {
   const orgs = (count: number): Org[] =>
-    Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `Org ${String(i + 1).padStart(3, '0')}`, industry: null, notes: '', value: i }));
+    Array.from({ length: count }, (_, i) => ({
+      id: i + 1,
+      name: `Org ${String(i + 1).padStart(3, '0')}`,
+      industry: null,
+      notes: '',
+      value: i,
+    }));
 
   function renderPaged(data: Org[]) {
     const table = (rows: Org[], filterKey?: string) => (

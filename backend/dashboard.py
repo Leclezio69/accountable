@@ -89,18 +89,16 @@ def open_pipeline(conn: Connection) -> tuple[dict, list[dict]]:
         )
     }
     by_stage = []
+    total_count = total_value = total_weighted = 0
     for stage in rules.OPEN_STAGES:
         row = rows.get(stage)
         count, value, weighted = (row.count, row.value, row.weighted) if row else (0, 0, 0)
-        by_stage.append(
-            {"stage": stage, "count": count, "value": value, "expected_revenue": (weighted + 50) // 100, "weighted": weighted}
-        )
-    total = {
-        "count": sum(s["count"] for s in by_stage),
-        "value": sum(s["value"] for s in by_stage),
-        # Rounded once, on the total (DEAL-4).
-        "expected_revenue": (sum(s["weighted"] for s in by_stage) + 50) // 100,
-    }
+        by_stage.append({"stage": stage, "count": count, "value": value, "expected_revenue": (weighted + 50) // 100})
+        total_count += count
+        total_value += value
+        total_weighted += weighted
+    # Rounded once, on the total (DEAL-4).
+    total = {"count": total_count, "value": total_value, "expected_revenue": (total_weighted + 50) // 100}
     return total, by_stage
 
 
@@ -126,21 +124,20 @@ def funnel(conn: Connection) -> list[dict]:
     reached = {
         row.furthest_stage: row
         for row in conn.execute(
-            select(deals.c.furthest_stage, func.count().label("count"), func.sum(deals.c.value).label("value")).group_by(
-                deals.c.furthest_stage
-            )
+            select(
+                deals.c.furthest_stage, func.count().label("count"), func.sum(deals.c.value).label("value")
+            ).group_by(deals.c.furthest_stage)
         )
     }
-    steps = []
+    totals: list[tuple[str, int, int]] = []
     for index, stage in enumerate(rules.REACHED_ORDER):
         at_or_beyond = [reached[s] for s in rules.REACHED_ORDER[index:] if s in reached]
-        steps.append(
-            {"stage": stage, "count": sum(r.count for r in at_or_beyond), "value": sum(r.value for r in at_or_beyond)}
-        )
-    first_value = steps[0]["value"]
-    for step in steps:
-        step["share"] = _share(step["value"], first_value)
-    return steps
+        totals.append((stage, sum(r.count for r in at_or_beyond), sum(r.value for r in at_or_beyond)))
+    first_value = totals[0][2]
+    return [
+        {"stage": stage, "count": count, "value": value, "share": _share(value, first_value)}
+        for stage, count, value in totals
+    ]
 
 
 @router.get("", response_model=Dashboard)

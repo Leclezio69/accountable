@@ -60,7 +60,13 @@ function DealRecord({ id }: { id: number }) {
           </div>
           <div>
             <dt>Main contact</dt>
-            <dd>{deal.main_contact_id ? <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link> : 'None'}</dd>
+            <dd>
+              {deal.main_contact_id ? (
+                <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link>
+              ) : (
+                'None'
+              )}
+            </dd>
           </div>
           <div>
             <dt>Value</dt>
@@ -120,7 +126,9 @@ function DealRecord({ id }: { id: number }) {
       </div>
 
       {dialog === 'edit' && <DealForm deal={deal} onClose={() => setDialog(null)} />}
-      {dialog === 'delete' && <DeleteDeal deal={deal} onClose={() => setDialog(null)} onDeleted={() => navigate('/deals')} />}
+      {dialog === 'delete' && (
+        <DeleteDeal deal={deal} onClose={() => setDialog(null)} onDeleted={() => navigate('/deals')} />
+      )}
     </article>
   );
 }

@@ -27,8 +27,12 @@ test('winning a deal raises Won this month and shows in recent activity', async 
 
   await expect(page.getByTestId('won-this-month')).toHaveText(`$${(before + 12_500).toLocaleString('en-US')}`);
   const recent = page.getByRole('list', { name: 'Recent activity' });
-  await expect(recent.getByRole('listitem').filter({ hasText: 'Moved from Negotiation to Won' }).filter({ hasText: deal.name })).toBeVisible();
-  await expect(recent.getByRole('listitem').filter({ hasText: `Became a customer when ${deal.name} was won` })).toBeVisible();
+  await expect(
+    recent.getByRole('listitem').filter({ hasText: 'Moved from Negotiation to Won' }).filter({ hasText: deal.name }),
+  ).toBeVisible();
+  await expect(
+    recent.getByRole('listitem').filter({ hasText: `Became a customer when ${deal.name} was won` }),
+  ).toBeVisible();
   await recent.getByRole('link', { name: deal.name }).first().click();
   await expect(page).toHaveURL(new RegExp(`/deals/${deal.id}$`));
 });
@@ -51,10 +55,18 @@ test('the line chart, bar chart, stage bar and funnel are all drawn', async ({ p
   await expect(revenue.locator('.recharts-line-curve')).toHaveCount(1);
   await expect(revenue.locator('.recharts-line-dot, .recharts-dot')).toHaveCount(12);
   await expect(revenue.locator('.recharts-cartesian-axis-tick')).not.toHaveCount(0);
-  await expect(page.getByTestId('won-chart').locator('.recharts-bar-rectangle path, path.recharts-rectangle')).not.toHaveCount(0);
+  await expect(
+    page.getByTestId('won-chart').locator('.recharts-bar-rectangle path, path.recharts-rectangle'),
+  ).not.toHaveCount(0);
   await expect(page.getByTestId('stage-bar').locator('div')).toHaveCount(4);
   await expect(page.getByTestId('funnel-chart').locator('.recharts-funnel-trapezoid')).toHaveCount(5);
-  await expect(page.getByTestId('funnel-chart').getByRole('listitem')).toHaveText([/^New/, /^Qualified/, /^Proposal/, /^Negotiation/, /^Won/]);
+  await expect(page.getByTestId('funnel-chart').getByRole('listitem')).toHaveText([
+    /^New/,
+    /^Qualified/,
+    /^Proposal/,
+    /^Negotiation/,
+    /^Won/,
+  ]);
   for (const testId of ['revenue-chart', 'won-chart', 'funnel-chart']) {
     const box = await page.getByTestId(testId).boundingBox();
     expect(box?.height, testId).toBeGreaterThan(250);
@@ -81,7 +93,9 @@ test.describe("the dashboard when the server can't be reached", () => {
     await page.route('**/api/**', (route) => route.abort('connectionrefused'));
 
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Dashboard' }).click();
-    await expect(page.getByText("Couldn't load the latest data, so this page may be out of date.")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("Couldn't load the latest data, so this page may be out of date.")).toBeVisible({
+      timeout: 10_000,
+    });
     await expect(page.getByTestId('open-pipeline')).toHaveText(figure ?? '');
   });
 });

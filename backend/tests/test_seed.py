@@ -105,7 +105,9 @@ def test_furthest_stage_matches_the_stage_change_entries(seeded, today):
     for deal in rows["deals"]:
         path = ["new"]
         for entry in sorted((e for e in entries if e.deal_id == deal.id), key=lambda e: (e.occurred_at, e.id)):
-            old, new = STAGE_CHANGE.match(entry.description).groups()
+            match = STAGE_CHANGE.match(entry.description)
+            assert match, entry.description
+            old, new = match.groups()
             assert STAGE_KEYS[old] == path[-1]
             path.append(STAGE_KEYS[new])
         assert path[-1] == deal.stage
@@ -142,7 +144,9 @@ def test_each_column_has_a_set_order(seeded):
 def test_the_same_date_gives_the_same_records(seeded):
     def comparable(rows):
         return {
-            table: [tuple(v for k, v in row._mapping.items() if k not in ("created_at", "updated_at")) for row in table_rows]
+            table: [
+                tuple(v for k, v in row._mapping.items() if k not in ("created_at", "updated_at")) for row in table_rows
+            ]
             for table, table_rows in rows.items()
         }
 

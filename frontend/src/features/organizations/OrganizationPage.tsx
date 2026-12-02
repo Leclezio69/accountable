@@ -29,7 +29,8 @@ function OrganizationRecord({ id }: { id: number }) {
   const navigate = useNavigate();
 
   if (isPending) return <p className="muted">Loading…</p>;
-  if (isNotFound(error)) return <NotFound kind="organization" backTo="/organizations" backLabel="Back to organizations" />;
+  if (isNotFound(error))
+    return <NotFound kind="organization" backTo="/organizations" backLabel="Back to organizations" />;
   // A failed refresh keeps the last data, so it stays on screen (UI-4).
   if (!organization) return <p role="alert">{errorMessage(error)}</p>;
 

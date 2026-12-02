@@ -4,7 +4,7 @@ The MVP, from `docs/changes/mvp/intent.md`, is built, following the eight phases
 
 ## Install (once)
 
-1. Install [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv/), and Google Chrome (the end-to-end tests use it).
+1. Install [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv/), Google Chrome (the end-to-end tests use it) and [gitleaks](https://github.com/gitleaks/gitleaks) (`npm run check` uses it).
 2. In this folder, run:
 
    ```
@@ -30,6 +30,16 @@ npm run seed
 ```
 
 This replaces every record with fresh sample data dated from today. It works while the app is running: refresh the browser afterwards.
+
+## Check
+
+```
+npm run check
+```
+
+This runs Prettier and ESLint on the frontend, ruff format and ruff check on the backend, tsc and ty, gitleaks over the git history and the working tree (the git-ignored `.env` is allowed), then `npm test`. It runs every check even after one fails, ends with a summary, and exits non-zero if any failed. `npm run check:quick` leaves out the end-to-end tests. `npm run format` fixes the formatting.
+
+ESLint uses the recommended TypeScript, React Hooks and accessibility rules. Both ESLint and ruff allow a cyclomatic complexity of at most 15 per function. The unit tests must cover at least 80% of the frontend (lines, statements, functions and branches) and of the backend.
 
 ## Test
 
@@ -61,6 +71,7 @@ The end-to-end tests start their own backend on port 8001 and frontend on port 5
   - The tables stay on their page after a save or delete, and go back to the first page only for a new search or status filter. If the page has no rows left, they show the last page.
   - Form and delete dialogs can't be closed while their save or delete is under way, so a failure is still shown.
   - A Done tick that fails to save undoes only itself, and puts the follow-up back in its place on the dashboard.
+- **Checks:** `npm run check` (and `check:quick`, `format`) runs Prettier, ESLint, ruff, tsc, ty, gitleaks and the tests with at least 80% coverage, and passes. Getting there fixed the backend's type errors, made the whole pipeline card a link to its deal (so it no longer has a click handler without a keyboard equivalent), split up two functions over the complexity limit, and added unit tests for the pages and charts that had none.
 
 ## Not checked by the tests
 

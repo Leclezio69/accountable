@@ -32,8 +32,13 @@ def records(engine, make):
         (date(2026, 12, 6), False, "In seven days"),
         (date(2026, 12, 7), False, "In eight days"),
     ]:
-        make.activity(contact_id=contact, description=description, follow_up_date=day, done=done,
-                      occurred_at=datetime(2026, 10, 1, 12, tzinfo=UTC))
+        make.activity(
+            contact_id=contact,
+            description=description,
+            follow_up_date=day,
+            done=done,
+            occurred_at=datetime(2026, 10, 1, 12, tzinfo=UTC),
+        )
     return {"org": org, "contact": contact}
 
 
@@ -68,8 +73,18 @@ def test_overdue_and_due_today_counts(dashboard):
 def test_twelve_months_of_revenue_and_deals_won_including_empty_months(dashboard):
     months = dashboard["won_by_month"]
     assert [m["month"] for m in months] == [
-        "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01",
-        "2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01",
+        "2025-12-01",
+        "2026-01-01",
+        "2026-02-01",
+        "2026-03-01",
+        "2026-04-01",
+        "2026-05-01",
+        "2026-06-01",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-09-01",
+        "2026-10-01",
+        "2026-11-01",
     ]
     by_month = {m["month"]: (m["count"], m["value"]) for m in months}
     assert by_month["2025-12-01"] == (1, 7_000)
@@ -92,15 +107,20 @@ def test_the_funnel_counts_each_deal_up_to_its_furthest_stage(dashboard):
 
 def test_only_follow_ups_that_arent_done_soonest_first(dashboard):
     assert [f["description"] for f in dashboard["follow_ups"]] == [
-        "Overdue for weeks", "Overdue yesterday", "Due today", "In seven days", "In eight days",
+        "Overdue for weeks",
+        "Overdue yesterday",
+        "Due today",
+        "In seven days",
+        "In eight days",
     ]
     assert all(f["contact"] is not None for f in dashboard["follow_ups"])
 
 
 def test_the_15_newest_entries_including_stage_changes(client, records, make):
     for day in range(1, 21):
-        make.activity(contact_id=records["contact"], description=f"Day {day}",
-                      occurred_at=datetime(2026, 11, day, 9, tzinfo=UTC))
+        make.activity(
+            contact_id=records["contact"], description=f"Day {day}", occurred_at=datetime(2026, 11, day, 9, tzinfo=UTC)
+        )
     recent = client.get("/api/dashboard").json()["recent"]
     assert len(recent) == 15
     descriptions = [e["description"] for e in recent]
@@ -126,8 +146,15 @@ def test_a_deal_won_just_before_shows_up(client, records, make):
 
 def test_a_new_follow_up_due_today_shows_up(client, records):
     before = client.get("/api/dashboard").json()["follow_up_counts"]["due_today"]
-    client.post("/api/activities", json={"type": "call", "contact_id": records["contact"],
-                                         "description": "Call back", "follow_up_date": "2026-11-29"})
+    client.post(
+        "/api/activities",
+        json={
+            "type": "call",
+            "contact_id": records["contact"],
+            "description": "Call back",
+            "follow_up_date": "2026-11-29",
+        },
+    )
     assert client.get("/api/dashboard").json()["follow_up_counts"]["due_today"] == before + 1
 
 

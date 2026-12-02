@@ -21,8 +21,14 @@ Each change has a folder named after its branch, `docs/changes/<branch name>/`, 
 
 Only read the current change's folder, the one named after the current branch (`git branch --show-current`). Don't read the other folders: they're records of past changes and may no longer be true. If the current branch has no folder, read none of them.
 
+## Checks
+
+Run `npm run check` and see it pass before calling a piece of work done. It runs Prettier, ESLint, ruff format, ruff check, tsc, ty, gitleaks and `npm test` (with at least 80% unit test coverage), carries on past a failure, and ends with a summary of what passed and failed. `npm run check:quick` does the same without the end-to-end tests, for quicker runs while working. `npm run format` fixes the formatting.
+
+Fix what the checks find. Don't weaken a rule, add a disable comment or exclude a file from coverage; if a rule doesn't suit the project, ask first.
+
 ## Tests
 
-Run `npm test` and see it pass before calling a piece of work done. It runs the frontend tests (type check and Vitest), the backend tests (pytest) and the end-to-end tests (Playwright, in Chrome), and exits non-zero if any test fails. It stops at the first part that fails, so fix that and run it again. A test left marked `.only` also fails it.
+`npm test` runs the frontend tests (type check and Vitest with coverage), the backend tests (pytest with coverage) and the end-to-end tests (Playwright, in Chrome), and exits non-zero if any test fails. It stops at the first part that fails, so fix that and run it again. A test left marked `.only` also fails it.
 
 Each part runs alone with `npm run test:frontend`, `npm run test:backend` or `npm run test:e2e`. The end-to-end tests start their own app on ports 8001 and 5174 with their own database, so nothing else needs to be running.

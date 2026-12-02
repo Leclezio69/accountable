@@ -11,7 +11,9 @@ export function FollowUpList({ followUps, today }: { followUps: Entry[]; today: 
   const setDone = useSetDone();
   const baseId = useId();
   const groups = groupFollowUps(
-    followUps.filter((entry): entry is Entry & { follow_up_date: string } => entry.follow_up_date !== null && !entry.done),
+    followUps.filter(
+      (entry): entry is Entry & { follow_up_date: string } => entry.follow_up_date !== null && !entry.done,
+    ),
     today,
   );
 

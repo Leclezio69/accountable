@@ -121,25 +121,59 @@ DEALS = [
     DealSpec("Loyalty app discovery", "Old Mill Bakery Co.", "Hannah Cole", "new", 7_500, 40, last_moved=5),
     DealSpec("Campus Wi-Fi audit", "Northfield Academy", "Gloria Mendes", "new", 12_000, 89, last_moved=34),
     DealSpec("Warehouse scanning rollout", "Brightpath Logistics", "Dana Ortiz", "qualified", 56_000, 47, last_moved=8),
-    DealSpec("Member onboarding flow", "Bluewater Credit Union", "Ian McAllister", "qualified", 31_000, -9, last_moved=30),
+    DealSpec(
+        "Member onboarding flow", "Bluewater Credit Union", "Ian McAllister", "qualified", 31_000, -9, last_moved=30
+    ),
     DealSpec("Patient portal refresh", "Cedar & Main Clinics", "Lena Fischer", "qualified", 38_500, 19, last_moved=41),
-    DealSpec("Matter management setup", "Pinecrest Legal Partners", "Celia Brooks", "qualified", 22_500, 12,
-             probability=30, last_moved=17),
+    DealSpec(
+        "Matter management setup",
+        "Pinecrest Legal Partners",
+        "Celia Brooks",
+        "qualified",
+        22_500,
+        12,
+        probability=30,
+        last_moved=17,
+    ),
     DealSpec("Booking engine integration", "Silverleaf Hotels", "Rafael Ortega", "qualified", 27_000, 61, last_moved=6),
-    DealSpec("Shop floor dashboards", "Ironbridge Manufacturing", "Ruth Adeyemi", "qualified", 19_500, 67,
-             furthest="proposal", last_moved=10),
-    DealSpec("Claims workflow automation", "Larkspur Financial", "Owen Fitzgerald", "proposal", 118_000, 57,
-             probability=40, last_moved=22),
+    DealSpec(
+        "Shop floor dashboards",
+        "Ironbridge Manufacturing",
+        "Ruth Adeyemi",
+        "qualified",
+        19_500,
+        67,
+        furthest="proposal",
+        last_moved=10,
+    ),
+    DealSpec(
+        "Claims workflow automation",
+        "Larkspur Financial",
+        "Owen Fitzgerald",
+        "proposal",
+        118_000,
+        57,
+        probability=40,
+        last_moved=22,
+    ),
     DealSpec("Route planning license", "Harborline Freight", "Marcus Bell", "proposal", 74_000, 23, last_moved=15),
     DealSpec("Point of sale upgrade", "Tallgrass Outfitters", "Jordan Pike", "proposal", 33_500, -16, last_moved=37),
     DealSpec("Analytics retainer 2027", "Redwood Analytics", "Simone Hart", "proposal", 48_000, 16, last_moved=9),
     DealSpec("Project tracking suite", "Quarry Lane Builders", "Wes Harmon", "proposal", 26_000, 44, last_moved=19),
     DealSpec("Guest Wi-Fi and analytics", "Silverleaf Hotels", "Rafael Ortega", "proposal", 15_500, 31, last_moved=1),
-    DealSpec("Fleet telematics, phase 2", "Brightpath Logistics", "Dana Ortiz", "negotiation", 142_000, 11, last_moved=7),
-    DealSpec("Inventory forecasting", "Ironbridge Manufacturing", "Ruth Adeyemi", "negotiation", 88_500, 38, last_moved=12),
+    DealSpec(
+        "Fleet telematics, phase 2", "Brightpath Logistics", "Dana Ortiz", "negotiation", 142_000, 11, last_moved=7
+    ),
+    DealSpec(
+        "Inventory forecasting", "Ironbridge Manufacturing", "Ruth Adeyemi", "negotiation", 88_500, 38, last_moved=12
+    ),
     DealSpec("Records digitization", "Cedar & Main Clinics", "Lena Fischer", "negotiation", 61_500, 5, last_moved=14),
-    DealSpec("Compliance reporting", "Bluewater Credit Union", "Ian McAllister", "negotiation", 52_000, 18, last_moved=5),
-    DealSpec("Learning platform renewal", "Northfield Academy", "Gloria Mendes", "negotiation", 24_000, -5, last_moved=28),
+    DealSpec(
+        "Compliance reporting", "Bluewater Credit Union", "Ian McAllister", "negotiation", 52_000, 18, last_moved=5
+    ),
+    DealSpec(
+        "Learning platform renewal", "Northfield Academy", "Gloria Mendes", "negotiation", 24_000, -5, last_moved=28
+    ),
     DealSpec("Analytics onboarding", "Redwood Analytics", "Simone Hart", "won", 31_500, None),
     DealSpec("Predictive maintenance", "Ironbridge Manufacturing", "Ruth Adeyemi", "won", 104_000, (1, 28)),
     DealSpec("Fraud alerts", "Bluewater Credit Union", "Ian McAllister", "won", 72_000, (2, 23)),
@@ -188,17 +222,35 @@ FOLLOW_UPS = [
 RECENT = [
     ("call", "Walked Dana through the phase 2 contract changes", "deal", "Fleet telematics, phase 2", 0, "09:15"),
     ("email", "Sent Rafael the integration scope and timeline", "deal", "Booking engine integration", 1, "16:30"),
-    ("note", "Owen expects the budget to be approved at the next board meeting", "deal",
-     "Claims workflow automation", 2, "11:20"),
+    (
+        "note",
+        "Owen expects the budget to be approved at the next board meeting",
+        "deal",
+        "Claims workflow automation",
+        2,
+        "11:20",
+    ),
     ("call", "Ruth wants forecasting live before the next stock count", "deal", "Inventory forecasting", 3, "15:45"),
     ("email", "Sent Lena the summary of the records pilot", "contact", "Lena Fischer", 4, "10:10"),
     ("note", "Met Hannah at the regional trade show. She wants a loyalty app", "contact", "Hannah Cole", 5, "09:00"),
-    ("call", "Ian asked for a shorter onboarding timeline before he signs off", "deal", "Member onboarding flow", 9,
-     "16:15"),
+    (
+        "call",
+        "Ian asked for a shorter onboarding timeline before he signs off",
+        "deal",
+        "Member onboarding flow",
+        9,
+        "16:15",
+    ),
     ("email", "Sent Celia the price breakdown for matter management", "deal", "Matter management setup", 12, "14:40"),
     ("call", "First call with Theo about the newsroom CMS", "contact", "Theo Nakamura", 13, "10:30"),
-    ("note", "Jordan is waiting on the store managers before picking a date", "deal", "Point of sale upgrade", 16,
-     "15:20"),
+    (
+        "note",
+        "Jordan is waiting on the store managers before picking a date",
+        "deal",
+        "Point of sale upgrade",
+        16,
+        "15:20",
+    ),
 ]
 
 # Templates for the rest of the 100 activities, by type. {first} is the contact's first name, {deal} the deal's name.
@@ -259,8 +311,10 @@ def _add_organizations(conn: Connection) -> dict[str, int]:
     ids = {}
     for name, industry, domain, _area in ORGANIZATIONS:
         ids[name] = conn.execute(
-            insert(organizations).values(name=name, industry=industry, website=f"https://{domain}.example")
-        ).inserted_primary_key[0]
+            insert(organizations)
+            .values(name=name, industry=industry, website=f"https://{domain}.example")
+            .returning(organizations.c.id)
+        ).scalar_one()
     return ids
 
 
@@ -271,7 +325,8 @@ def _add_contacts(conn: Connection, org_ids: dict[str, int]) -> dict[str, int]:
         domain, area = domains.get(organization, ("inbox", "646"))
         first, last = name.split(" ", 1)
         ids[name] = conn.execute(
-            insert(contacts).values(
+            insert(contacts)
+            .values(
                 name=name,
                 job_title=job_title,
                 email=f"{first}.{last}@{domain}.example".lower(),
@@ -279,7 +334,8 @@ def _add_contacts(conn: Connection, org_ids: dict[str, int]) -> dict[str, int]:
                 organization_id=org_ids[organization] if organization else None,
                 status=status,
             )
-        ).inserted_primary_key[0]
+            .returning(contacts.c.id)
+        ).scalar_one()
     return ids
 
 
@@ -353,15 +409,27 @@ def _add_activities(conn: Connection, today: date, rng: random.Random, contact_i
         target = {"contact_id": contact_ids[name]} if kind == "contact" else {"deal_id": deal_ids[name]}
         conn.execute(
             insert(activities).values(
-                type=type_, description=description, occurred_at=occurred_at, created_at=occurred_at,
-                updated_at=occurred_at, **target, **follow_up,
+                type=type_,
+                description=description,
+                occurred_at=occurred_at,
+                created_at=occurred_at,
+                updated_at=occurred_at,
+                **target,
+                **follow_up,
             )
         )
 
     for number, (type_, description, kind, name, due, logged, done) in enumerate(FOLLOW_UPS):
         at = f"{9 + number % 8:02d}:{number * 13 % 60:02d}"
-        add(type_, description, kind, name, _local(today - timedelta(days=logged), at),
-            follow_up_date=today + timedelta(days=due), done=done)
+        add(
+            type_,
+            description,
+            kind,
+            name,
+            _local(today - timedelta(days=logged), at),
+            follow_up_date=today + timedelta(days=due),
+            done=done,
+        )
 
     for type_, description, kind, name, days_ago, at in RECENT:
         add(type_, description, kind, name, _local(today - timedelta(days=days_ago), at))
@@ -370,7 +438,9 @@ def _add_activities(conn: Connection, today: date, rng: random.Random, contact_i
     open_deals = [spec for spec in DEALS if spec.stage in rules.OPEN_STAGES]
     for _ in range(ACTIVITY_COUNT - len(FOLLOW_UPS) - len(RECENT)):
         type_ = rng.choice(("note", "call", "email"))
-        when = _local(today - timedelta(days=rng.randint(6, 119)), f"{rng.randint(8, 17):02d}:{rng.choice((0, 15, 30, 45)):02d}")
+        when = _local(
+            today - timedelta(days=rng.randint(6, 119)), f"{rng.randint(8, 17):02d}:{rng.choice((0, 15, 30, 45)):02d}"
+        )
         if rng.random() < 0.5:
             name = rng.choice(list(contact_by_name))
             description = rng.choice(CONTACT_TEMPLATES[type_]).format(first=name.split()[0])

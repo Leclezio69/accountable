@@ -49,7 +49,13 @@ export class Api {
   }
 
   deal(organization_id: number, fields: object = {}): Promise<Record> {
-    return this.send('post', '/deals', { name: unique('Deal'), organization_id, value: 10_000, close_date: day(30), ...fields });
+    return this.send('post', '/deals', {
+      name: unique('Deal'),
+      organization_id,
+      value: 10_000,
+      close_date: day(30),
+      ...fields,
+    });
   }
 
   activity(fields: object): Promise<Record & { description: string }> {
@@ -73,7 +79,12 @@ export function runSeed(): void {
  * Drags with real pointer moves, in steps, so dnd-kit's activation distance is passed and its collision
  * detection sees the pointer travel (Risk 5).
  */
-export async function drag(page: Page, source: Locator, target: Locator, position: 'top' | 'middle' | 'bottom' = 'middle') {
+export async function drag(
+  page: Page,
+  source: Locator,
+  target: Locator,
+  position: 'top' | 'middle' | 'bottom' = 'middle',
+) {
   await source.scrollIntoViewIfNeeded();
   const from = await source.boundingBox();
   const to = await target.boundingBox();
@@ -117,7 +128,8 @@ export const test = base.extend<{ allowedConsoleError: RegExp | null; consoleGua
       });
       page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
       page.on('response', (response) => {
-        if (response.status() >= 400) failed.push(`${response.status()} ${response.request().method()} ${response.url()}`);
+        if (response.status() >= 400)
+          failed.push(`${response.status()} ${response.request().method()} ${response.url()}`);
       });
       await use();
       expect(problems, `the page logged errors. Failed responses: ${failed.join(', ') || 'none'}`).toEqual([]);
@@ -133,7 +145,9 @@ export { expect };
 
 /** The text of each body row's first cell, in order. */
 export async function firstColumn(page: Page): Promise<string[]> {
-  return page.locator('tbody tr').evaluateAll((rows) => rows.map((row) => row.querySelector('td')?.textContent?.trim() ?? ''));
+  return page
+    .locator('tbody tr')
+    .evaluateAll((rows) => rows.map((row) => row.querySelector('td')?.textContent?.trim() ?? ''));
 }
 
 export async function search(page: Page, text: string) {

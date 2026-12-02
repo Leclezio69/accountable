@@ -82,7 +82,11 @@ def test_the_list_counts_contacts_open_deals_and_open_value(client, make):
     make.deal(busy, stage="lost", value=5_000)
 
     rows = {row["name"]: row for row in client.get("/api/organizations").json()}
-    assert (rows["Busy"]["contact_count"], rows["Busy"]["open_deal_count"], rows["Busy"]["open_value"]) == (3, 2, 35_500)
+    assert (rows["Busy"]["contact_count"], rows["Busy"]["open_deal_count"], rows["Busy"]["open_value"]) == (
+        3,
+        2,
+        35_500,
+    )
     assert (rows["Quiet"]["contact_count"], rows["Quiet"]["open_deal_count"], rows["Quiet"]["open_value"]) == (0, 0, 0)
 
 
@@ -90,14 +94,23 @@ def test_the_record_shows_its_contacts_and_deals(client, make):
     org = make.org("Larkspur Financial")
     owen = make.contact("Owen Fitzgerald", org)
     make.contact("Somebody Else", make.org())
-    make.deal(org, stage="proposal", value=118_000, main_contact_id=owen, name="Claims workflow automation",
-              close_date=TODAY - timedelta(days=4))
+    make.deal(
+        org,
+        stage="proposal",
+        value=118_000,
+        main_contact_id=owen,
+        name="Claims workflow automation",
+        close_date=TODAY - timedelta(days=4),
+    )
 
     body = client.get(f"/api/organizations/{org}").json()
     assert [c["name"] for c in body["contacts"]] == ["Owen Fitzgerald"]
     [deal] = body["deals"]
     assert (deal["name"], deal["stage"], deal["value"], deal["main_contact_name"]) == (
-        "Claims workflow automation", "proposal", 118_000, "Owen Fitzgerald",
+        "Claims workflow automation",
+        "proposal",
+        118_000,
+        "Owen Fitzgerald",
     )
     assert deal["close_date"] == (TODAY - timedelta(days=4)).isoformat()
     assert deal["late"] is True

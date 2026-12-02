@@ -30,7 +30,10 @@ export function ContactsPage() {
     for (const contact of data ?? []) byStatus[contact.status] += 1;
     return byStatus;
   }, [data]);
-  const shown = useMemo(() => (status ? (data ?? []).filter((c) => c.status === status) : (data ?? [])), [data, status]);
+  const shown = useMemo(
+    () => (status ? (data ?? []).filter((c) => c.status === status) : (data ?? [])),
+    [data, status],
+  );
 
   // CON-2: Name, Status, Job title, Organization, Email and Phone. Search covers all but status.
   const columns = useMemo<Column<Contact>[]>(
@@ -46,7 +49,13 @@ export function ContactsPage() {
           </Link>
         ),
       },
-      { id: 'status', header: 'Status', value: (c) => STATUSES.indexOf(c.status), sort: 'number', cell: (c) => <StatusBadge status={c.status} /> },
+      {
+        id: 'status',
+        header: 'Status',
+        value: (c) => STATUSES.indexOf(c.status),
+        sort: 'number',
+        cell: (c) => <StatusBadge status={c.status} />,
+      },
       { id: 'job_title', header: 'Job title', value: (c) => c.job_title, searchable: true },
       {
         id: 'organization',
@@ -55,8 +64,20 @@ export function ContactsPage() {
         searchable: true,
         cell: (c) => c.organization_id && <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link>,
       },
-      { id: 'email', header: 'Email', value: (c) => c.email, searchable: true, cell: (c) => c.email && <a href={`mailto:${c.email}`}>{c.email}</a> },
-      { id: 'phone', header: 'Phone', value: (c) => c.phone, searchable: true, cell: (c) => c.phone && <span className={styles.phone}>{c.phone}</span> },
+      {
+        id: 'email',
+        header: 'Email',
+        value: (c) => c.email,
+        searchable: true,
+        cell: (c) => c.email && <a href={`mailto:${c.email}`}>{c.email}</a>,
+      },
+      {
+        id: 'phone',
+        header: 'Phone',
+        value: (c) => c.phone,
+        searchable: true,
+        cell: (c) => c.phone && <span className={styles.phone}>{c.phone}</span>,
+      },
     ],
     [],
   );
@@ -110,7 +131,9 @@ export function ContactsPage() {
           noun={{ one: 'contact', many: 'contacts' }}
           toolbar={filter}
           filterKey={status ?? 'all'}
-          filteredEmptyMessage={status && data.length > 0 ? `No ${STATUS_INFO[status].plural.toLowerCase()} yet.` : undefined}
+          filteredEmptyMessage={
+            status && data.length > 0 ? `No ${STATUS_INFO[status].plural.toLowerCase()} yet.` : undefined
+          }
           onAdd={() => setDialog({ kind: 'add' })}
           onEdit={(contact) => setDialog({ kind: 'edit', contact })}
           onDelete={(contact) => setDialog({ kind: 'delete', contact })}

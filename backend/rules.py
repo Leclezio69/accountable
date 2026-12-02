@@ -86,7 +86,8 @@ def create_deal(
     _check_main_contact(conn, main_contact_id, organization_id)
     now = now or utc_now()
     deal_id = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=name,
             organization_id=organization_id,
             main_contact_id=main_contact_id,
@@ -99,7 +100,8 @@ def create_deal(
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(deals.c.id)
+    ).scalar_one()
     _place(conn, deal_id, stage, top=True)
     if stage == "won":
         _make_customer(conn, main_contact_id, name, now)
@@ -130,7 +132,9 @@ def update_deal(
     stage_changed = stage != deal.stage
     if stage_changed:
         values.update(
-            _stage_values(deal, stage, today, probability=values.get("probability"), close_date=values.get("close_date"))
+            _stage_values(
+                deal, stage, today, probability=values.get("probability"), close_date=values.get("close_date")
+            )
         )
 
     if values:
@@ -181,7 +185,9 @@ def _load(conn: Connection, deal_id: int):
     return conn.execute(select(deals).where(deals.c.id == deal_id)).one()
 
 
-def _stage_values(deal, stage: str, today: date, probability: int | None = None, close_date: date | None = None) -> dict:
+def _stage_values(
+    deal, stage: str, today: date, probability: int | None = None, close_date: date | None = None
+) -> dict:
     """What a change of stage sets (STG-1, STG-2, STG-6). A probability or close date sent with it wins."""
     if close_date is None:
         # Moving into Won or Lost sets the close date to today. Moving back to an open stage keeps it.

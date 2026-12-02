@@ -71,7 +71,13 @@ describe('a local move', () => {
     const moving = deal('qualified', { value: 40_000, probability: 30, close_date: '2026-11-01', late: true });
     const after = moveLocally([top, bottom, moving], moving.id, 'negotiation', bottom.id, today);
     const moved = after.find((d) => d.id === moving.id)!;
-    expect(moved).toMatchObject({ stage: 'negotiation', probability: 75, expected_revenue: 30_000, close_date: '2026-11-01', late: true });
+    expect(moved).toMatchObject({
+      stage: 'negotiation',
+      probability: 75,
+      expected_revenue: 30_000,
+      close_date: '2026-11-01',
+      late: true,
+    });
     expect(ids(columnsOf(after, today).negotiation)).toEqual([top.id, moving.id, bottom.id]);
     expect(columnsOf(after, today).negotiation.map((d) => d.position)).toEqual([0, 1, 2]);
     expect(openTotals(after).expected).toBe(Math.floor((10_000 * 50 * 2 + 40_000 * 75 + 50) / 100));

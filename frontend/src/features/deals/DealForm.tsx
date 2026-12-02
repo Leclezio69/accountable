@@ -45,7 +45,13 @@ function defaultCloseDate(stage: Stage): string {
   return isOpenStage(stage) ? addDays(todayString(), 30) : todayString();
 }
 
-export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'new', onClose, onSaved }: DealFormProps) {
+export function DealForm({
+  deal,
+  defaultOrganizationId = null,
+  defaultStage = 'new',
+  onClose,
+  onSaved,
+}: DealFormProps) {
   const [initial] = useState<FormState>(() => ({
     name: deal?.name ?? '',
     organization_id: deal ? deal.organization_id : defaultOrganizationId,
@@ -65,7 +71,8 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
   const { data: organizations = [] } = useOrganizations();
   const { data: contacts = [] } = useContacts();
   // Only people at the chosen organization can be its main contact.
-  const people = form.organization_id === null ? [] : contacts.filter((c) => c.organization_id === form.organization_id);
+  const people =
+    form.organization_id === null ? [] : contacts.filter((c) => c.organization_id === form.organization_id);
 
   const sends = (key: keyof FormState) => form[key] !== initial[key] || byHand.has(key);
   const typeIn = (key: 'probability' | 'close_date', value: string) => {
@@ -74,7 +81,8 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
   };
 
   // STG-2: moving into Won or Lost sets the close date to today, unless the same save sets one.
-  const closingNow = deal !== undefined && form.stage !== deal.stage && !isOpenStage(form.stage) && !sends('close_date');
+  const closingNow =
+    deal !== undefined && form.stage !== deal.stage && !isOpenStage(form.stage) && !sends('close_date');
 
   const submit = async () => {
     const input: DealInput = {
@@ -88,7 +96,9 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
     };
     // An edit sends only what changed or was typed in, so the server's stage rules fill in the rest (spec 2.4).
     const changed = deal
-      ? (Object.fromEntries(Object.entries(input).filter(([key]) => sends(key as keyof FormState))) as Partial<DealInput>)
+      ? (Object.fromEntries(
+          Object.entries(input).filter(([key]) => sends(key as keyof FormState)),
+        ) as Partial<DealInput>)
       : input;
     try {
       const saved = await save.mutateAsync({ id: deal?.id, input: changed });
@@ -131,7 +141,11 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
             value={form.organization_id ?? ''}
             onChange={(event) =>
               // Changing the organization clears the main contact (DEAL-1).
-              setForm((f) => ({ ...f, organization_id: event.target.value ? Number(event.target.value) : null, main_contact_id: null }))
+              setForm((f) => ({
+                ...f,
+                organization_id: event.target.value ? Number(event.target.value) : null,
+                main_contact_id: null,
+              }))
             }
           >
             <option value="">Choose an organization</option>
@@ -148,7 +162,9 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
           <select
             {...control}
             value={form.main_contact_id ?? ''}
-            onChange={(event) => setForm((f) => ({ ...f, main_contact_id: event.target.value ? Number(event.target.value) : null }))}
+            onChange={(event) =>
+              setForm((f) => ({ ...f, main_contact_id: event.target.value ? Number(event.target.value) : null }))
+            }
             disabled={form.organization_id === null}
           >
             <option value="">No main contact</option>
@@ -172,7 +188,8 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
                 ...f,
                 stage,
                 probability: String(usualProbability(stage)),
-                close_date: !deal && f.close_date === defaultCloseDate(f.stage) ? defaultCloseDate(stage) : f.close_date,
+                close_date:
+                  !deal && f.close_date === defaultCloseDate(f.stage) ? defaultCloseDate(stage) : f.close_date,
               }));
             }}
           >

@@ -126,7 +126,9 @@ def list_organizations(conn: Conn):
 
 @router.post("", status_code=201, response_model=OrganizationOut)
 def add_organization(body: OrganizationIn, conn: Conn):
-    organization_id = conn.execute(insert(organizations).values(**body.model_dump())).inserted_primary_key[0]
+    organization_id = conn.execute(
+        insert(organizations).values(**body.model_dump()).returning(organizations.c.id)
+    ).scalar_one()
     return _organization_or_404(conn, organization_id)
 
 

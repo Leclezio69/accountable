@@ -36,7 +36,12 @@ def fill(engine, n: int) -> None:
         conn.execute(
             insert(contacts),
             [
-                {"name": f"Contact {i}", "email": f"c{i}@shop.example", "organization_id": i % busy + 1, "status": "lead"}
+                {
+                    "name": f"Contact {i}",
+                    "email": f"c{i}@shop.example",
+                    "organization_id": i % busy + 1,
+                    "status": "lead",
+                }
                 for i in range(n)
             ],
         )

@@ -17,7 +17,16 @@ interface DeleteConfirmProps {
 }
 
 /** Names the record and says what else will happen. Nothing changes until it's confirmed, and Cancel has focus first (TBL-5). */
-export function DeleteConfirm({ open, onOpenChange, title, name, consequences, busy = false, error, onConfirm }: DeleteConfirmProps) {
+export function DeleteConfirm({
+  open,
+  onOpenChange,
+  title,
+  name,
+  consequences,
+  busy = false,
+  error,
+  onConfirm,
+}: DeleteConfirmProps) {
   const opener = useRef<HTMLElement | null>(null);
   return (
     // While deleting it stays open, so a delete that fails can still say so (UI-4).

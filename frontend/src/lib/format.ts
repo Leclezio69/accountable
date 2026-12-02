@@ -24,8 +24,9 @@ const longDateFormat = new Intl.DateTimeFormat('en-US', {
 const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short' });
 const monthYearFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
 
-// Newer ICU data puts a narrow no-break space before AM and PM. Plain spaces read the same and match in tests.
-const plainSpaces = (text: string) => text.replace(/[  ]/g, ' ');
+// Newer ICU data puts a narrow no-break space (U+202F) or a no-break space (U+00A0) before AM and PM. Plain
+// spaces read the same and match in tests.
+const plainSpaces = (text: string) => text.replace(/[\u202F\u00A0]/g, ' ');
 
 /** $12,500, in whole dollars (UI-2). */
 export function formatMoney(amount: number): string {
@@ -80,7 +81,9 @@ export function plural(count: number, word: string, pluralWord = `${word}s`): st
 
 /** "4 contacts, 3 deals and 27 activities", leaving out zero counts. Empty when every count is zero. */
 export function listCounts(items: [count: number, word: string, pluralWord?: string][]): string {
-  const parts = items.filter(([count]) => count > 0).map(([count, word, pluralWord]) => plural(count, word, pluralWord));
+  const parts = items
+    .filter(([count]) => count > 0)
+    .map(([count, word, pluralWord]) => plural(count, word, pluralWord));
   if (parts.length <= 1) return parts.join('');
   return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }

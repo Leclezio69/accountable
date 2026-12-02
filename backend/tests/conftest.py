@@ -54,16 +54,20 @@ class Maker:
     def org(self, name: str | None = None, **fields) -> int:
         with self.engine.begin() as conn:
             return conn.execute(
-                insert(organizations).values(name=name or self._name("Organization"), **fields)
-            ).inserted_primary_key[0]
+                insert(organizations)
+                .values(name=name or self._name("Organization"), **fields)
+                .returning(organizations.c.id)
+            ).scalar_one()
 
-    def contact(self, name: str | None = None, organization_id: int | None = None, status: str = "lead", **fields) -> int:
+    def contact(
+        self, name: str | None = None, organization_id: int | None = None, status: str = "lead", **fields
+    ) -> int:
         with self.engine.begin() as conn:
             return conn.execute(
-                insert(contacts).values(
-                    name=name or self._name("Contact"), organization_id=organization_id, status=status, **fields
-                )
-            ).inserted_primary_key[0]
+                insert(contacts)
+                .values(name=name or self._name("Contact"), organization_id=organization_id, status=status, **fields)
+                .returning(contacts.c.id)
+            ).scalar_one()
 
     def deal(
         self,
@@ -103,7 +107,8 @@ class Maker:
     ) -> int:
         with self.engine.begin() as conn:
             return conn.execute(
-                insert(activities).values(
+                insert(activities)
+                .values(
                     type=type,
                     contact_id=contact_id,
                     deal_id=deal_id,
@@ -112,7 +117,8 @@ class Maker:
                     follow_up_date=follow_up_date,
                     done=done,
                 )
-            ).inserted_primary_key[0]
+                .returning(activities.c.id)
+            ).scalar_one()
 
     def row(self, table, id_: int):
         with self.engine.connect() as conn:

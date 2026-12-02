@@ -46,7 +46,13 @@ export function openTotals(deals: Deal[]): Totals {
  * A new stage takes its usual probability, and Won and Lost take today's date, as the server will do (Risk 4).
  * The column is numbered again from 0, with the deal above `beforeId`, or at the bottom when it's null.
  */
-export function moveLocally(deals: Deal[], dealId: number, stage: Stage, beforeId: number | null, today: string): Deal[] {
+export function moveLocally(
+  deals: Deal[],
+  dealId: number,
+  stage: Stage,
+  beforeId: number | null,
+  today: string,
+): Deal[] {
   const moving = deals.find((deal) => deal.id === dealId);
   if (!moving) return deals;
 

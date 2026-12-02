@@ -23,7 +23,8 @@ interface Unsaved {
   saving: number;
 }
 
-const apply = (deals: Deal[], { deal, stage, beforeId, today }: Move) => moveLocally(deals, deal.id, stage, beforeId, today);
+const apply = (deals: Deal[], { deal, stage, beforeId, today }: Move) =>
+  moveLocally(deals, deal.id, stage, beforeId, today);
 
 /**
  * A drop on the board. The board's copy of the deals changes straight away, so its totals do too (PIPE-4).
@@ -34,7 +35,8 @@ export function useMoveDeal() {
   const queryClient = useQueryClient();
   const unsaved = useRef<Unsaved>({ before: undefined, moves: [], saving: 0 });
   return useMutation({
-    mutationFn: ({ deal, stage, beforeId }: Move) => api.post<Deal>(`/deals/${deal.id}/move`, { stage, before_id: beforeId }),
+    mutationFn: ({ deal, stage, beforeId }: Move) =>
+      api.post<Deal>(`/deals/${deal.id}/move`, { stage, before_id: beforeId }),
     onMutate: async (move) => {
       await queryClient.cancelQueries({ queryKey: dealKeys.list, exact: true });
       const current = unsaved.current;

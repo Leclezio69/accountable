@@ -80,13 +80,19 @@ function applyDone(queryClient: QueryClient, id: number, done: boolean) {
   );
   // Ticking a follow-up takes it off the dashboard's list (DASH-6).
   queryClient.setQueryData<DashboardWithFollowUps>(['dashboard'], (dashboard) =>
-    dashboard && done ? { ...dashboard, follow_ups: dashboard.follow_ups.filter((entry) => entry.id !== id) } : dashboard,
+    dashboard && done
+      ? { ...dashboard, follow_ups: dashboard.follow_ups.filter((entry) => entry.id !== id) }
+      : dashboard,
   );
 }
 
 /** The dashboard lists follow-ups as the server does: by follow-up date, then when they were logged. */
 function followUpOrder(a: Entry, b: Entry): number {
-  return (a.follow_up_date ?? '').localeCompare(b.follow_up_date ?? '') || Date.parse(a.occurred_at) - Date.parse(b.occurred_at) || a.id - b.id;
+  return (
+    (a.follow_up_date ?? '').localeCompare(b.follow_up_date ?? '') ||
+    Date.parse(a.occurred_at) - Date.parse(b.occurred_at) ||
+    a.id - b.id
+  );
 }
 
 /** Puts a follow-up back on the dashboard's list, in its place, after a tick that failed to save. */
@@ -105,9 +111,12 @@ function putBackOnDashboard(queryClient: QueryClient, entry: Entry) {
 export function useSetDone() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ entry, done }: { entry: Entry; done: boolean }) => api.patch<Entry>(`/activities/${entry.id}`, { done }),
+    mutationFn: ({ entry, done }: { entry: Entry; done: boolean }) =>
+      api.patch<Entry>(`/activities/${entry.id}`, { done }),
     onMutate: async ({ entry, done }) => {
-      await queryClient.cancelQueries({ predicate: (query) => query.queryKey.at(-1) === 'timeline' || query.queryKey[0] === 'dashboard' });
+      await queryClient.cancelQueries({
+        predicate: (query) => query.queryKey.at(-1) === 'timeline' || query.queryKey[0] === 'dashboard',
+      });
       const listed = queryClient
         .getQueryData<DashboardWithFollowUps>(['dashboard'])
         ?.follow_ups.find((other) => other.id === entry.id);

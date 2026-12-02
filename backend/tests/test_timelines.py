@@ -43,7 +43,10 @@ def test_deal_entries_move_when_the_main_contact_changes(client, make):
     client.patch(f"/api/deals/{deal_id}", json={"main_contact_id": ruth})
 
     assert descriptions(client, f"/api/contacts/{dana}/timeline") == []
-    assert set(descriptions(client, f"/api/contacts/{ruth}/timeline")) == {"Sent the quote", "Moved from New to Qualified"}
+    assert set(descriptions(client, f"/api/contacts/{ruth}/timeline")) == {
+        "Sent the quote",
+        "Moved from New to Qualified",
+    }
 
 
 def test_an_organizations_timeline_covers_its_contacts_and_deals(client, make):

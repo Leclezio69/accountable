@@ -103,7 +103,7 @@ def list_contacts(conn: Conn):
 @router.post("", status_code=201, response_model=ContactOut)
 def add_contact(body: ContactIn, conn: Conn):
     _check_organization(conn, body.organization_id)
-    contact_id = conn.execute(insert(contacts).values(**body.model_dump())).inserted_primary_key[0]
+    contact_id = conn.execute(insert(contacts).values(**body.model_dump()).returning(contacts.c.id)).scalar_one()
     return _contact_or_404(conn, contact_id)
 
 

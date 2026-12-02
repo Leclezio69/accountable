@@ -9,7 +9,8 @@ import { DeleteOrganization } from './DeleteOrganization';
 import { OrganizationForm } from './OrganizationForm';
 import { useOrganizations, type Organization } from './queries';
 
-type Dialog = { kind: 'add' } | { kind: 'edit'; organization: Organization } | { kind: 'delete'; organization: Organization };
+type Dialog =
+  { kind: 'add' } | { kind: 'edit'; organization: Organization } | { kind: 'delete'; organization: Organization };
 
 export function OrganizationsPage() {
   const { data, isPending, error } = useOrganizations();
@@ -42,9 +43,27 @@ export function OrganizationsPage() {
             </a>
           ),
       },
-      { id: 'contacts', header: 'Contacts', value: (o) => o.contact_count, numeric: true, cell: (o) => formatCount(o.contact_count) },
-      { id: 'open_deals', header: 'Open deals', value: (o) => o.open_deal_count, numeric: true, cell: (o) => formatCount(o.open_deal_count) },
-      { id: 'open_value', header: 'Open value', value: (o) => o.open_value, numeric: true, cell: (o) => formatMoney(o.open_value) },
+      {
+        id: 'contacts',
+        header: 'Contacts',
+        value: (o) => o.contact_count,
+        numeric: true,
+        cell: (o) => formatCount(o.contact_count),
+      },
+      {
+        id: 'open_deals',
+        header: 'Open deals',
+        value: (o) => o.open_deal_count,
+        numeric: true,
+        cell: (o) => formatCount(o.open_deal_count),
+      },
+      {
+        id: 'open_value',
+        header: 'Open value',
+        value: (o) => o.open_value,
+        numeric: true,
+        cell: (o) => formatMoney(o.open_value),
+      },
     ],
     [],
   );
@@ -77,8 +96,12 @@ export function OrganizationsPage() {
         />
       )}
       {dialog?.kind === 'add' && <OrganizationForm onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'edit' && <OrganizationForm organization={dialog.organization} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'delete' && <DeleteOrganization organization={dialog.organization} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'edit' && (
+        <OrganizationForm organization={dialog.organization} onClose={() => setDialog(null)} />
+      )}
+      {dialog?.kind === 'delete' && (
+        <DeleteOrganization organization={dialog.organization} onClose={() => setDialog(null)} />
+      )}
     </>
   );
 }

@@ -44,7 +44,9 @@ test('a late deal stands out in the table and on its page', async ({ page, api }
   await expect(page.getByRole('row', { name: new RegExp(late.name) }).getByText('Late', { exact: true })).toBeVisible();
   for (const deal of [onTime, wonLongAgo]) {
     await search(page, deal.name);
-    await expect(page.getByRole('row', { name: new RegExp(deal.name) }).getByText('Late', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('row', { name: new RegExp(deal.name) }).getByText('Late', { exact: true })).toHaveCount(
+      0,
+    );
   }
 
   await page.goto(`/deals/${late.id}`);
@@ -81,7 +83,10 @@ test.describe('a save that fails', () => {
     const deal = await api.deal(org.id, { value: 12_000 });
     await page.route(`**/api/deals/${deal.id}`, (route) =>
       route.request().method() === 'PATCH'
-        ? route.fulfill({ status: 500, json: { message: "Something went wrong on the server, so the change wasn't saved." } })
+        ? route.fulfill({
+            status: 500,
+            json: { message: "Something went wrong on the server, so the change wasn't saved." },
+          })
         : route.fallback(),
     );
     await page.goto('/deals');
@@ -91,7 +96,9 @@ test.describe('a save that fails', () => {
     await dialog.getByLabel('Value (US dollars)').fill('99000');
     await dialog.getByRole('button', { name: 'Save changes' }).click();
 
-    await expect(dialog.getByRole('alert')).toHaveText("Something went wrong on the server, so the change wasn't saved.");
+    await expect(dialog.getByRole('alert')).toHaveText(
+      "Something went wrong on the server, so the change wasn't saved.",
+    );
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(page.getByRole('row', { name: new RegExp(deal.name) })).toContainText('$12,000');

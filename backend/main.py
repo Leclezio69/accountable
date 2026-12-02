@@ -52,7 +52,7 @@ def _field_message(error: dict) -> str:
         return f"Enter {context.get('ge')} or more"
     if kind == "less_than_equal":
         return f"Enter {context.get('le')} or less"
-    if kind.startswith("date_") or kind.startswith("datetime_") or kind == "timezone_aware":
+    if kind.startswith(("date_", "datetime_")) or kind == "timezone_aware":
         return "Enter a valid date"
     if kind in ("literal_error", "enum"):
         return "Choose one of the options"

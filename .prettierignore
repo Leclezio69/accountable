@@ -1,0 +1,14 @@
+# Prettier covers the frontend, the end-to-end tests and the config files around them.
+*.md
+package-lock.json
+uv.lock
+docs/
+course/
+community_contributions/
+backend/
+data/
+coverage/
+test-results/
+playwright-report/
+.venv/
+.claude/

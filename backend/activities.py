@@ -155,7 +155,8 @@ def log_activity(body: ActivityIn, conn: Conn):
         raise FieldError("deal_id", "That deal no longer exists")
 
     activity_id = conn.execute(
-        insert(activities).values(
+        insert(activities)
+        .values(
             type=body.type,
             contact_id=body.contact_id,
             deal_id=body.deal_id,
@@ -164,7 +165,8 @@ def log_activity(body: ActivityIn, conn: Conn):
             follow_up_date=body.follow_up_date,
             done=False,
         )
-    ).inserted_primary_key[0]
+        .returning(activities.c.id)
+    ).scalar_one()
     return _entry(conn, activity_id)
 
 

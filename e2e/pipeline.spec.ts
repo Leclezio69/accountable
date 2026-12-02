@@ -19,7 +19,10 @@ function longDate(iso: string): string {
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-test('dragging a card to another column changes its stage and probability, and the Deals list shows both', async ({ page, api }) => {
+test('dragging a card to another column changes its stage and probability, and the Deals list shows both', async ({
+  page,
+  api,
+}) => {
   const org = await api.organization();
   const deal = await api.deal(org.id, { stage: 'qualified', value: 33_000 });
   await page.goto('/pipeline');
@@ -60,8 +63,12 @@ test("the board's and the columns' totals change while the save is still held ba
   await drag(page, card(page, deal.id), cards(page, 'Negotiation'));
 
   // The save hasn't been answered yet, and the figures have already changed.
-  await expect(column(page, 'Proposal').getByTestId('column-value')).toHaveText(`$${(proposalBefore - 20_500).toLocaleString('en-US')}`);
-  await expect(column(page, 'Negotiation').getByTestId('column-value')).toHaveText(`$${(negotiationBefore + 20_500).toLocaleString('en-US')}`);
+  await expect(column(page, 'Proposal').getByTestId('column-value')).toHaveText(
+    `$${(proposalBefore - 20_500).toLocaleString('en-US')}`,
+  );
+  await expect(column(page, 'Negotiation').getByTestId('column-value')).toHaveText(
+    `$${(negotiationBefore + 20_500).toLocaleString('en-US')}`,
+  );
   await expect(page.getByTestId('board-expected')).toHaveText(`$${expectedAfter.toLocaleString('en-US')}`);
   await expect(page.getByTestId('board-value')).toHaveText(`$${boardBefore.toLocaleString('en-US')}`);
   expect((await api.get(`/deals/${deal.id}`)).stage).toBe('proposal');
@@ -96,7 +103,10 @@ test('a card moved up and down within its column keeps its place after a reload'
   expect((await api.get(`/deals/${a.id}`)).stage).toBe('proposal');
 });
 
-test('dragging a deal to Won sets its close date to today and makes its main contact a customer, and it can go back', async ({ page, api }) => {
+test('dragging a deal to Won sets its close date to today and makes its main contact a customer, and it can go back', async ({
+  page,
+  api,
+}) => {
   const org = await api.organization();
   const contact = await api.contact({ organization_id: org.id, status: 'lead' });
   const deal = await api.deal(org.id, { stage: 'negotiation', main_contact_id: contact.id, close_date: day(-10) });
@@ -140,7 +150,9 @@ test('a short click on a card opens the deal', async ({ page, api }) => {
   const org = await api.organization();
   const deal = await api.deal(org.id, { stage: 'new' });
   await page.goto('/pipeline');
-  await card(page, deal.id).getByText(deal.organization_name as string).click();
+  await card(page, deal.id)
+    .getByText(deal.organization_name as string)
+    .click();
   await expect(page).toHaveURL(new RegExp(`/deals/${deal.id}$`));
   await expect(page.getByRole('heading', { level: 1, name: deal.name })).toBeVisible();
 
@@ -156,7 +168,10 @@ test.describe('a move that fails to save', () => {
     const org = await api.organization();
     const deal = await api.deal(org.id, { stage: 'new', value: 14_000 });
     await page.route('**/api/deals/*/move', (route) =>
-      route.fulfill({ status: 500, json: { message: "Something went wrong on the server, so the change wasn't saved." } }),
+      route.fulfill({
+        status: 500,
+        json: { message: "Something went wrong on the server, so the change wasn't saved." },
+      }),
     );
     await page.goto('/pipeline');
     const newBefore = await column(page, 'New').getByTestId('column-value').textContent();

@@ -71,7 +71,9 @@ function ContactRecord({ id }: { id: number }) {
           </div>
           <div>
             <dt>Phone</dt>
-            <dd>{contact.phone ? <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a> : 'Not set'}</dd>
+            <dd>
+              {contact.phone ? <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a> : 'Not set'}
+            </dd>
           </div>
         </dl>
       </header>

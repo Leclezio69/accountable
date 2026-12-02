@@ -48,7 +48,9 @@ export function Timeline({ owner, id, here = {} }: TimelineProps) {
     <>
       <ol className={styles.timeline} aria-label="Timeline">
         {entries.map((entry) => {
-          const state = entry.follow_up_date ? followUpState({ follow_up_date: entry.follow_up_date, done: entry.done }, today) : null;
+          const state = entry.follow_up_date
+            ? followUpState({ follow_up_date: entry.follow_up_date, done: entry.done }, today)
+            : null;
           const loggedOn = where(entry, here);
           return (
             <li key={entry.id} className={styles.entry}>
@@ -84,7 +86,12 @@ export function Timeline({ owner, id, here = {} }: TimelineProps) {
               </div>
               {!entry.automatic && (
                 <div className={styles.actions}>
-                  <button type="button" className="icon-button" aria-label={`Edit activity: ${entry.description}`} onClick={() => setEditing(entry)}>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={`Edit activity: ${entry.description}`}
+                    onClick={() => setEditing(entry)}
+                  >
                     <Pencil size={16} aria-hidden="true" />
                   </button>
                   <button

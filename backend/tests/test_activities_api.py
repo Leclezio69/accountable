@@ -6,7 +6,9 @@ from backend.tables import activities
 
 
 def log(client, **fields):
-    return client.post("/api/activities", json={"type": "call", "description": "Walked Dana through the contract", **fields})
+    return client.post(
+        "/api/activities", json={"type": "call", "description": "Walked Dana through the contract", **fields}
+    )
 
 
 def test_an_activity_is_logged_on_a_contact_or_a_deal(client, make):

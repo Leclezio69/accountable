@@ -1,6 +1,9 @@
 import { day, expect, test, unique } from './fixtures';
 
-test("log an activity on a deal: it's newest first on the deal's timeline and its main contact's", async ({ page, api }) => {
+test("log an activity on a deal: it's newest first on the deal's timeline and its main contact's", async ({
+  page,
+  api,
+}) => {
   const org = await api.organization();
   const contact = await api.contact({ organization_id: org.id });
   const deal = await api.deal(org.id, { main_contact_id: contact.id });
@@ -29,7 +32,10 @@ test('a follow-up is ticked done from a timeline, and unticked', async ({ page, 
   const contact = await api.contact();
   const followUp = await api.activity({ contact_id: contact.id, follow_up_date: day(-2) });
   await page.goto(`/contacts/${contact.id}`);
-  const entry = page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').filter({ hasText: followUp.description });
+  const entry = page
+    .getByRole('list', { name: 'Timeline' })
+    .getByRole('listitem')
+    .filter({ hasText: followUp.description });
   await expect(entry).toContainText('Overdue');
   const done = entry.getByRole('checkbox', { name: `Mark done: ${followUp.description}` });
 
@@ -67,7 +73,10 @@ test('log a follow-up on a contact, then edit and delete it', async ({ page, api
   await dialog.getByLabel('When').fill('2026-02-03T09:30');
   await dialog.getByRole('button', { name: 'Save changes' }).click();
   await expect(dialog).toBeHidden();
-  const edited = page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').filter({ hasText: `${description} and the terms` });
+  const edited = page
+    .getByRole('list', { name: 'Timeline' })
+    .getByRole('listitem')
+    .filter({ hasText: `${description} and the terms` });
   await expect(edited).toContainText('Feb 3, 2026, 9:30 AM');
 
   await edited.getByRole('button', { name: /^Delete activity/ }).click();
@@ -90,7 +99,10 @@ test('automatic entries have no Edit or Delete', async ({ page, api }) => {
   await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('button')).toHaveCount(0);
 });
 
-test('a follow-up shows on the dashboard, is ticked done there and from a timeline, then unticked', async ({ page, api }) => {
+test('a follow-up shows on the dashboard, is ticked done there and from a timeline, then unticked', async ({
+  page,
+  api,
+}) => {
   const contact = await api.contact();
   const followUp = await api.activity({ contact_id: contact.id, follow_up_date: day(0) });
   await page.goto('/');

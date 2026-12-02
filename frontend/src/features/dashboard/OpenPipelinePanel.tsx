@@ -39,7 +39,11 @@ export function OpenPipelinePanel({ dashboard }: { dashboard: Dashboard }) {
         {stages.map((stage) => (
           <div key={stage.stage}>
             <dt className={styles.stageName}>
-              <span className={styles.stageDot} style={{ background: STAGE_INFO[stage.stage].color }} aria-hidden="true" />
+              <span
+                className={styles.stageDot}
+                style={{ background: STAGE_INFO[stage.stage].color }}
+                aria-hidden="true"
+              />
               {STAGE_INFO[stage.stage].name}
               <span className={`num ${styles.stageCount}`}>{stage.count}</span>
             </dt>

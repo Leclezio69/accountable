@@ -233,7 +233,9 @@ def column_of(make, stage, count):
 
 def positions(make, stage):
     with make.engine.connect() as conn:
-        return list(conn.execute(select(deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position)).scalars())
+        return list(
+            conn.execute(select(deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position)).scalars()
+        )
 
 
 def test_a_new_deal_goes_to_the_top_of_its_column(make):

@@ -18,9 +18,32 @@ export function RevenueChart({ months }: { months: MonthTotals[] }) {
       desc="Revenue won per month, last 12 months"
     >
       <CartesianGrid {...GRID} />
-      <XAxis dataKey="month" tickFormatter={formatMonth} tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: 'var(--divider)' }} height={26} tickMargin={6} padding={{ left: 0, right: 8 }} interval={0} />
-      <YAxis domain={[0, ticks[ticks.length - 1]]} ticks={ticks} interval={0} tickFormatter={formatMoneyShort} tick={AXIS_TICK} tickLine={false} axisLine={false} width={56} />
-      <Tooltip {...TOOLTIP} labelFormatter={(month) => formatMonthYear(String(month))} formatter={(value) => [formatMoney(Number(value)), 'Revenue won']} />
+      <XAxis
+        dataKey="month"
+        tickFormatter={formatMonth}
+        tick={AXIS_TICK}
+        tickLine={false}
+        axisLine={{ stroke: 'var(--divider)' }}
+        height={26}
+        tickMargin={6}
+        padding={{ left: 0, right: 8 }}
+        interval={0}
+      />
+      <YAxis
+        domain={[0, ticks[ticks.length - 1]]}
+        ticks={ticks}
+        interval={0}
+        tickFormatter={formatMoneyShort}
+        tick={AXIS_TICK}
+        tickLine={false}
+        axisLine={false}
+        width={56}
+      />
+      <Tooltip
+        {...TOOLTIP}
+        labelFormatter={(month) => formatMonthYear(String(month))}
+        formatter={(value) => [formatMoney(Number(value)), 'Revenue won']}
+      />
       <Line
         type="linear"
         dataKey="value"
@@ -28,7 +51,16 @@ export function RevenueChart({ months }: { months: MonthTotals[] }) {
         strokeWidth={2}
         // As in the chosen mockup: each dot has a ring in the panel colour, and the latest month's is larger.
         dot={({ index, cx, cy }) => (
-          <Dot key={index} className="recharts-line-dot" cx={cx} cy={cy} r={index === last ? 5 : 4} fill="var(--sea-green-line)" stroke="var(--panel)" strokeWidth={2} />
+          <Dot
+            key={index}
+            className="recharts-line-dot"
+            cx={cx}
+            cy={cy}
+            r={index === last ? 5 : 4}
+            fill="var(--sea-green-line)"
+            stroke="var(--panel)"
+            strokeWidth={2}
+          />
         )}
         activeDot={{ r: 5 }}
         isAnimationActive={false}
@@ -37,7 +69,14 @@ export function RevenueChart({ months }: { months: MonthTotals[] }) {
           dataKey="value"
           content={({ x, y, value, index }) =>
             index === last ? (
-              <text x={Number(x) + 12} y={Number(y) + 4} fill="var(--ink)" fontFamily="var(--font-mono)" fontSize={12} fontWeight={500}>
+              <text
+                x={Number(x) + 12}
+                y={Number(y) + 4}
+                fill="var(--ink)"
+                fontFamily="var(--font-mono)"
+                fontSize={12}
+                fontWeight={500}
+              >
                 {formatMoneyShort(Number(value))}
               </text>
             ) : null

@@ -1,0 +1,23 @@
+# Gitleaks' default rules, scanning the git history and the working tree.
+# The working tree scan skips what git ignores: the local .env holds real keys by design,
+# and the other paths are installed packages, caches and generated files.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Git-ignored files"
+paths = [
+  '''^\.env$''',
+  '''(^|/)node_modules/''',
+  '''^\.venv/''',
+  '''^\.git/''',
+  '''^data/''',
+  '''^test-results/''',
+  '''^playwright-report/''',
+  '''(^|/)coverage/''',
+  '''(^|/)dist/''',
+  '''(^|/)\.(pytest|ruff)_cache/''',
+  '''(^|/)__pycache__/''',
+  '''^\.coverage$''',
+  '''^\.claude/settings\.local\.json$''',
+]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import cases from '../../../shared/rule-cases.json';
-import { expectedRevenueTotal, followUpGroup, followUpState, groupFollowUps, isLate } from './rules';
+import { expectedRevenueTotal, followUpGroup, followUpState, groupFollowUps, isLate, totalValue } from './rules';
 import { STAGE_INFO, type Stage } from './stages';
 
 describe('the shared rule cases', () => {
@@ -15,6 +15,13 @@ describe('the shared rule cases', () => {
   it('has the same usual probabilities as the stages', () => {
     const usual = Object.fromEntries(Object.entries(STAGE_INFO).map(([stage, info]) => [stage, info.usualProbability]));
     expect(usual).toEqual(cases.usual_probability);
+  });
+});
+
+describe('total value', () => {
+  it('adds up the deals, and is zero with none', () => {
+    expect(totalValue([{ value: 12500 }, { value: 30000 }])).toBe(42500);
+    expect(totalValue([])).toBe(0);
   });
 });
 

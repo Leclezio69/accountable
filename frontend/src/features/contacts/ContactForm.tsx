@@ -10,6 +10,8 @@ import { useContact, useSaveContact, type Contact, type ContactInput } from './q
 
 const FIELDS = ['name', 'email', 'phone', 'job_title', 'organization_id', 'status'] as const;
 
+type TextField = 'name' | 'email' | 'phone' | 'job_title';
+
 interface ContactFormProps {
   /** Edits this contact, or adds one when it's left out. */
   contact?: Contact;
@@ -20,28 +22,14 @@ interface ContactFormProps {
 }
 
 export function ContactForm({ contact, defaultOrganizationId = null, onClose, onSaved }: ContactFormProps) {
-  const [input, setInput] = useState<ContactInput>({
-    name: contact?.name ?? '',
-    email: contact?.email ?? '',
-    phone: contact?.phone ?? '',
-    job_title: contact?.job_title ?? '',
-    organization_id: contact ? contact.organization_id : defaultOrganizationId,
-    status: contact?.status ?? 'lead',
-  });
+  const [input, setInput] = useState<ContactInput>(() => initialInput(contact, defaultOrganizationId));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
   const save = useSaveContact();
-  const { data: organizations = [] } = useOrganizations();
-  const { data: detail } = useContact(contact?.id ?? null);
+  const moveWarning = useMoveWarning(contact, input.organization_id);
 
-  // CON-6: say before saving how many deals will lose this contact as their main contact.
-  const losing =
-    contact && input.organization_id !== contact.organization_id
-      ? (detail?.deals ?? []).filter((deal) => deal.organization_id !== input.organization_id).length
-      : 0;
-
-  const set = (field: 'name' | 'email' | 'phone' | 'job_title') => (event: { target: { value: string } }) =>
-    setInput((current) => ({ ...current, [field]: event.target.value }));
+  const change = (changes: Partial<ContactInput>) => setInput((current) => ({ ...current, ...changes }));
+  const set = (field: TextField) => (event: { target: { value: string } }) => change({ [field]: event.target.value });
 
   const submit = async () => {
     try {
@@ -73,54 +61,93 @@ export function ContactForm({ contact, defaultOrganizationId = null, onClose, on
         {(control) => <input {...control} value={input.job_title} onChange={set('job_title')} autoComplete="off" />}
       </Field>
       <Field label="Email" error={errors.email}>
-        {(control) => <input {...control} type="email" value={input.email} onChange={set('email')} autoComplete="off" />}
+        {(control) => (
+          <input {...control} type="email" value={input.email} onChange={set('email')} autoComplete="off" />
+        )}
       </Field>
       <Field label="Phone" error={errors.phone}>
         {(control) => <input {...control} type="tel" value={input.phone} onChange={set('phone')} autoComplete="off" />}
       </Field>
-      <Field
-        label="Organization"
+      <OrganizationField
+        value={input.organization_id}
         error={errors.organization_id}
-        hint={
-          losing > 0 ? (
-            <span role="status">
-              {contact!.name} will stop being the main contact on {plural(losing, 'deal')} at their current organization.
-            </span>
-          ) : undefined
-        }
-      >
-        {(control) => (
-          <select
-            {...control}
-            value={input.organization_id ?? ''}
-            onChange={(event) =>
-              setInput((current) => ({ ...current, organization_id: event.target.value ? Number(event.target.value) : null }))
-            }
-          >
-            <option value="">No organization</option>
-            {organizations.map((organization) => (
-              <option key={organization.id} value={organization.id}>
-                {organization.name}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-      <Field label="Status" required error={errors.status}>
-        {(control) => (
-          <select
-            {...control}
-            value={input.status}
-            onChange={(event) => setInput((current) => ({ ...current, status: event.target.value as Status }))}
-          >
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {STATUS_INFO[status].name}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
+        warning={moveWarning}
+        onChange={(organization_id) => change({ organization_id })}
+      />
+      <StatusField value={input.status} error={errors.status} onChange={(status) => change({ status })} />
     </RecordDialog>
+  );
+}
+
+function initialInput(contact: Contact | undefined, defaultOrganizationId: number | null): ContactInput {
+  if (!contact)
+    return { name: '', email: '', phone: '', job_title: '', organization_id: defaultOrganizationId, status: 'lead' };
+  return {
+    name: contact.name,
+    email: contact.email ?? '',
+    phone: contact.phone ?? '',
+    job_title: contact.job_title ?? '',
+    organization_id: contact.organization_id,
+    status: contact.status,
+  };
+}
+
+/** CON-6: says before saving how many deals will lose this contact as their main contact. */
+function useMoveWarning(contact: Contact | undefined, organizationId: number | null): string | undefined {
+  const { data: detail } = useContact(contact?.id ?? null);
+  if (!contact || organizationId === contact.organization_id) return undefined;
+  const losing = (detail?.deals ?? []).filter((deal) => deal.organization_id !== organizationId).length;
+  if (losing === 0) return undefined;
+  return `${contact.name} will stop being the main contact on ${plural(losing, 'deal')} at their current organization.`;
+}
+
+interface OrganizationFieldProps {
+  value: number | null;
+  error?: string;
+  warning?: string;
+  onChange: (organizationId: number | null) => void;
+}
+
+function OrganizationField({ value, error, warning, onChange }: OrganizationFieldProps) {
+  const { data: organizations = [] } = useOrganizations();
+  return (
+    <Field label="Organization" error={error} hint={warning ? <span role="status">{warning}</span> : undefined}>
+      {(control) => (
+        <select
+          {...control}
+          value={value ?? ''}
+          onChange={(event) => onChange(event.target.value ? Number(event.target.value) : null)}
+        >
+          <option value="">No organization</option>
+          {organizations.map((organization) => (
+            <option key={organization.id} value={organization.id}>
+              {organization.name}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+}
+
+interface StatusFieldProps {
+  value: Status;
+  error?: string;
+  onChange: (status: Status) => void;
+}
+
+function StatusField({ value, error, onChange }: StatusFieldProps) {
+  return (
+    <Field label="Status" required error={error}>
+      {(control) => (
+        <select {...control} value={value} onChange={(event) => onChange(event.target.value as Status)}>
+          {STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {STATUS_INFO[status].name}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
   );
 }

@@ -22,7 +22,10 @@ function setup() {
   const calls = mockApi({
     'PATCH /api/activities/5': (body: unknown) =>
       (body as { occurred_at?: string }).occurred_at === ''
-        ? { status: 422, body: { message: 'Check the highlighted fields.', fields: { occurred_at: 'Enter a valid date' } } }
+        ? {
+            status: 422,
+            body: { message: 'Check the highlighted fields.', fields: { occurred_at: 'Enter a valid date' } },
+          }
         : { status: 200, body: { ...entry, ...(body as object) } },
   });
   renderWithProviders(<ActivityForm entry={entry} onClose={vi.fn()} />);
@@ -52,7 +55,9 @@ describe('ActivityForm (ACT-3)', () => {
     fireEvent.change(screen.getByLabelText(/^When/), { target: { value: '2026-11-29T09:15' } });
     save();
 
-    await waitFor(() => expect(patched(calls)).toMatchObject({ occurred_at: new Date(2026, 10, 29, 9, 15).toISOString() }));
+    await waitFor(() =>
+      expect(patched(calls)).toMatchObject({ occurred_at: new Date(2026, 10, 29, 9, 15).toISOString() }),
+    );
   });
 
   it('says next to "When" that it can\'t be empty, rather than keeping the old time', async () => {
@@ -62,6 +67,41 @@ describe('ActivityForm (ACT-3)', () => {
 
     expect(await screen.findByText('Enter a valid date')).toBeVisible();
     expect(patched(calls)).toMatchObject({ occurred_at: '' });
+  });
+});
+
+describe('ActivityForm follow-ups (ACT-4)', () => {
+  it('offers "Follow-up done" only once there is a follow-up date, and sends it', async () => {
+    const calls = setup();
+    expect(screen.queryByRole('checkbox', { name: 'Follow-up done' })).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/^Follow-up date/), { target: { value: '2026-12-04' } });
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Follow-up done' }));
+    save();
+
+    await waitFor(() => expect(patched(calls)).toMatchObject({ follow_up_date: '2026-12-04', done: true }));
+  });
+
+  it('sends no follow-up date once it is cleared', async () => {
+    const calls = mockApi({ 'PATCH /api/activities/5': (body: unknown) => ({ status: 200, body }) });
+    renderWithProviders(<ActivityForm entry={{ ...entry, follow_up_date: '2026-12-04' }} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText(/^Follow-up date/), { target: { value: '' } });
+    save();
+
+    await waitFor(() => expect(patched(calls)).toMatchObject({ follow_up_date: null }));
+  });
+});
+
+describe('ActivityForm Cancel', () => {
+  it('closes without saving', async () => {
+    const calls = mockApi({});
+    const onClose = vi.fn();
+    renderWithProviders(<ActivityForm entry={entry} onClose={onClose} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(onClose).toHaveBeenCalled();
+    expect(calls).toEqual([]);
   });
 });
 

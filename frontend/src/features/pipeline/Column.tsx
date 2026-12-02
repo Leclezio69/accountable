@@ -25,13 +25,21 @@ export function Column({ stage, ids, deals, totals, onAdd }: ColumnProps) {
   return (
     // The whole column is the drop target, header included.
     <section ref={setNodeRef} className={styles.column} aria-label={info.name} data-stage={stage}>
-      <header className={`${styles.columnHead} ${styles[`head_${stage}`]}`} style={open ? { background: info.tint } : undefined}>
+      <header
+        className={`${styles.columnHead} ${styles[`head_${stage}`]}`}
+        style={open ? { background: info.tint } : undefined}
+      >
         <div className={styles.columnTitle}>
           <h2>{info.name}</h2>
           <span className={`num ${styles.columnCount}`} aria-label={`${totals.count} deals`}>
             {totals.count}
           </span>
-          <button type="button" className={`icon-button ${styles.addButton}`} aria-label={`Add deal in ${info.name}`} onClick={onAdd}>
+          <button
+            type="button"
+            className={`icon-button ${styles.addButton}`}
+            aria-label={`Add deal in ${info.name}`}
+            onClick={onAdd}
+          >
             <Plus size={18} aria-hidden="true" />
           </button>
         </div>

@@ -56,18 +56,32 @@ export function OrganizationForm({ organization, onClose, onSaved }: Organizatio
     >
       <div className="wide">
         <Field label="Name" required error={errors.name}>
-          {(control) => <input {...control} value={input.name} onChange={set('name')} maxLength={200} autoComplete="off" />}
+          {(control) => (
+            <input {...control} value={input.name} onChange={set('name')} maxLength={200} autoComplete="off" />
+          )}
         </Field>
       </div>
       <Field label="Website" error={errors.website}>
         {(control) => (
-          <input {...control} value={input.website} onChange={set('website')} placeholder="www.example.com" autoComplete="off" />
+          <input
+            {...control}
+            value={input.website}
+            onChange={set('website')}
+            placeholder="www.example.com"
+            autoComplete="off"
+          />
         )}
       </Field>
       <Field label="Industry" error={errors.industry}>
         {(control) => (
           <>
-            <input {...control} value={input.industry} onChange={set('industry')} list="industry-suggestions" autoComplete="off" />
+            <input
+              {...control}
+              value={input.industry}
+              onChange={set('industry')}
+              list="industry-suggestions"
+              autoComplete="off"
+            />
             <datalist id="industry-suggestions">
               {industries.map((industry) => (
                 <option key={industry} value={industry} />

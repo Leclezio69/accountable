@@ -30,7 +30,15 @@ const token = (name: string) => {
 };
 
 describe('colour tokens (A11Y-1)', () => {
-  const textTokens = ['ink', 'ink-muted', 'sea-green-text', 'marigold-text', 'coral-text', 'cerulean-text', 'raspberry-text'];
+  const textTokens = [
+    'ink',
+    'ink-muted',
+    'sea-green-text',
+    'marigold-text',
+    'coral-text',
+    'cerulean-text',
+    'raspberry-text',
+  ];
 
   it.each(textTokens)('--%s has at least 4.5:1 on white and on the page background', (name) => {
     expect(contrast(token(name), WHITE)).toBeGreaterThanOrEqual(4.5);
@@ -47,12 +55,19 @@ describe('colour tokens (A11Y-1)', () => {
     expect(contrast(token('cerulean'), token('bg'))).toBeGreaterThanOrEqual(3);
   });
 
-  it.each(['sea-green', 'marigold', 'coral', 'sea-mist', 'sea-green-tint', 'marigold-tint', 'coral-tint', 'cerulean-tint', 'raspberry-tint'])(
-    'Midnight text on --%s has at least 4.5:1',
-    (name) => {
-      expect(contrast(token('ink'), token(name))).toBeGreaterThanOrEqual(4.5);
-    },
-  );
+  it.each([
+    'sea-green',
+    'marigold',
+    'coral',
+    'sea-mist',
+    'sea-green-tint',
+    'marigold-tint',
+    'coral-tint',
+    'cerulean-tint',
+    'raspberry-tint',
+  ])('Midnight text on --%s has at least 4.5:1', (name) => {
+    expect(contrast(token('ink'), token(name))).toBeGreaterThanOrEqual(4.5);
+  });
 
   it('white text on the Late badge and the Delete button has at least 4.5:1', () => {
     expect(contrast(WHITE, token('raspberry-text'))).toBeGreaterThanOrEqual(4.5);

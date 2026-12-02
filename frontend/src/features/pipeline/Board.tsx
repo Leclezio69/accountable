@@ -46,7 +46,10 @@ export function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: Stage) =
   const today = todayString();
   const move = useMoveDeal();
   const columns = useMemo(() => columnsOf(deals, today), [deals, today]);
-  const base = useMemo(() => Object.fromEntries(STAGES.map((stage) => [stage, columns[stage].map((d) => d.id)])) as Items, [columns]);
+  const base = useMemo(
+    () => Object.fromEntries(STAGES.map((stage) => [stage, columns[stage].map((d) => d.id)])) as Items,
+    [columns],
+  );
   const byId = useMemo(() => new Map(deals.map((deal) => [deal.id, deal])), [deals]);
   const [drag, setDrag] = useState<DragState | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -79,7 +82,9 @@ export function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: Stage) =
           overId =
             closestCenter({
               ...args,
-              droppableContainers: args.droppableContainers.filter((c) => c.id !== overId && inColumn.includes(Number(c.id))),
+              droppableContainers: args.droppableContainers.filter(
+                (c) => c.id !== overId && inColumn.includes(Number(c.id)),
+              ),
             })[0]?.id ?? overId;
         }
         lastOverId.current = overId;
@@ -110,7 +115,8 @@ export function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: Stage) =
       if (!isStage(over.id)) {
         const overIndex = target.indexOf(Number(over.id));
         const translated = active.rect.current.translated;
-        const belowLast = overIndex === target.length - 1 && translated && translated.top > over.rect.top + over.rect.height / 2;
+        const belowLast =
+          overIndex === target.length - 1 && translated && translated.top > over.rect.top + over.rect.height / 2;
         index = overIndex >= 0 ? overIndex + (belowLast ? 1 : 0) : target.length;
       }
       const id = Number(active.id);
