@@ -29,7 +29,8 @@ export function Timeline({ owner, id, here = {} }: TimelineProps) {
   const today = todayString();
 
   if (isPending) return <p className={styles.quiet}>Loading the timeline…</p>;
-  if (error) return <p className={styles.quiet}>{errorMessage(error)}</p>;
+  // A failed refresh keeps the last entries, so they stay on screen (UI-4).
+  if (!entries) return <p className={styles.quiet}>{errorMessage(error)}</p>;
   if (entries.length === 0) return <p className={styles.quiet}>Nothing logged yet.</p>;
 
   const confirmDelete = async () => {

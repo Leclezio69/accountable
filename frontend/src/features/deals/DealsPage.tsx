@@ -75,10 +75,13 @@ export function DealsPage() {
           Add deal
         </button>
       </PageHeader>
-      {isPending ? (
-        <p className="muted">Loading deals…</p>
-      ) : error ? (
-        <p role="alert">{errorMessage(error)}</p>
+      {/* A failed refresh keeps the last data, so it stays on screen (UI-4). */}
+      {!data ? (
+        isPending ? (
+          <p className="muted">Loading deals…</p>
+        ) : (
+          <p role="alert">{errorMessage(error)}</p>
+        )
       ) : (
         <DataTable
           data={data}

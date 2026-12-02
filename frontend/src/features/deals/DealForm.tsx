@@ -56,6 +56,9 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
     close_date: deal?.close_date ?? defaultCloseDate(defaultStage),
   }));
   const [form, setForm] = useState<FormState>(initial);
+  // Fields typed in by hand. They're sent even when they end up matching the deal, so a change of stage
+  // doesn't replace them with the stage's usual figures (STG-1, STG-2).
+  const [byHand, setByHand] = useState<ReadonlySet<keyof FormState>>(new Set());
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
   const save = useSaveDeal();
@@ -64,8 +67,14 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
   // Only people at the chosen organization can be its main contact.
   const people = form.organization_id === null ? [] : contacts.filter((c) => c.organization_id === form.organization_id);
 
+  const sends = (key: keyof FormState) => form[key] !== initial[key] || byHand.has(key);
+  const typeIn = (key: 'probability' | 'close_date', value: string) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setByHand((keys) => new Set(keys).add(key));
+  };
+
   // STG-2: moving into Won or Lost sets the close date to today, unless the same save sets one.
-  const closingNow = deal !== undefined && form.stage !== deal.stage && !isOpenStage(form.stage) && form.close_date === initial.close_date;
+  const closingNow = deal !== undefined && form.stage !== deal.stage && !isOpenStage(form.stage) && !sends('close_date');
 
   const submit = async () => {
     const input: DealInput = {
@@ -77,11 +86,9 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
       probability: toNumber(form.probability),
       close_date: form.close_date || null,
     };
-    // An edit sends only what changed, so the server's stage rules fill in the rest (spec 2.4).
+    // An edit sends only what changed or was typed in, so the server's stage rules fill in the rest (spec 2.4).
     const changed = deal
-      ? (Object.fromEntries(
-          Object.entries(input).filter(([key]) => form[key as keyof FormState] !== initial[key as keyof FormState]),
-        ) as Partial<DealInput>)
+      ? (Object.fromEntries(Object.entries(input).filter(([key]) => sends(key as keyof FormState))) as Partial<DealInput>)
       : input;
     try {
       const saved = await save.mutateAsync({ id: deal?.id, input: changed });
@@ -200,7 +207,7 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
             step={1}
             inputMode="numeric"
             value={form.probability}
-            onChange={(event) => setForm((f) => ({ ...f, probability: event.target.value }))}
+            onChange={(event) => typeIn('probability', event.target.value)}
           />
         )}
       </Field>
@@ -215,7 +222,7 @@ export function DealForm({ deal, defaultOrganizationId = null, defaultStage = 'n
             {...control}
             type="date"
             value={form.close_date}
-            onChange={(event) => setForm((f) => ({ ...f, close_date: event.target.value }))}
+            onChange={(event) => typeIn('close_date', event.target.value)}
           />
         )}
       </Field>

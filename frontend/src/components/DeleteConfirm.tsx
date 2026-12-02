@@ -20,7 +20,8 @@ interface DeleteConfirmProps {
 export function DeleteConfirm({ open, onOpenChange, title, name, consequences, busy = false, error, onConfirm }: DeleteConfirmProps) {
   const opener = useRef<HTMLElement | null>(null);
   return (
-    <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
+    // While deleting it stays open, so a delete that fails can still say so (UI-4).
+    <AlertDialog.Root open={open} onOpenChange={(next) => (next || !busy) && onOpenChange(next)}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className={styles.overlay} />
         <AlertDialog.Content
@@ -44,7 +45,9 @@ export function DeleteConfirm({ open, onOpenChange, title, name, consequences, b
             </p>
           )}
           <div className={styles.actions}>
-            <AlertDialog.Cancel className="button button-secondary">Cancel</AlertDialog.Cancel>
+            <AlertDialog.Cancel className="button button-secondary" disabled={busy}>
+              Cancel
+            </AlertDialog.Cancel>
             <button
               type="button"
               className="button button-danger"

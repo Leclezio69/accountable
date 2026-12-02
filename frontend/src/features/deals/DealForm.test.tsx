@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addDays, todayString } from '../../lib/dates';
 import { mockApi, renderWithProviders } from '../../test/render';
 import { DealForm } from './DealForm';
+import type { Deal } from './queries';
 
 const organizations = [
   { id: 1, name: 'Brightpath Logistics', website: null, industry: 'Logistics', notes: null, contact_count: 2, open_deal_count: 0, open_value: 0 },
@@ -14,11 +15,19 @@ const contact = (id: number, name: string, organization_id: number) => ({
 });
 const contacts = [contact(1, 'Dana Ortiz', 1), contact(2, 'Kofi Mensah', 1), contact(3, 'Theo Nakamura', 2)];
 
-function setup(routes: Record<string, unknown> = {}) {
+function setup(routes: Record<string, unknown> = {}, deal?: Deal) {
   const calls = mockApi({ 'GET /api/organizations': organizations, 'GET /api/contacts': contacts, ...routes });
-  renderWithProviders(<DealForm onClose={() => {}} />);
+  renderWithProviders(<DealForm deal={deal} onClose={() => {}} />);
   return calls;
 }
+
+// At Proposal, with a probability set by hand.
+const deal: Deal = {
+  id: 7, name: 'Route planning license', organization_id: 1, organization_name: 'Brightpath Logistics',
+  main_contact_id: 1, main_contact_name: 'Dana Ortiz', stage: 'proposal', value: 74000, probability: 60,
+  expected_revenue: 44400, close_date: '2026-10-15', late: false, position: 0, furthest_stage: 'proposal',
+};
+const saved = (body: unknown) => ({ status: 200, body: { ...deal, ...(body as object) } });
 
 const optionNames = (select: HTMLElement) => within(select).getAllByRole('option').map((o) => o.textContent);
 
@@ -80,5 +89,32 @@ describe('DealForm', () => {
     expect(name).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText(/^Value/)).toHaveAccessibleDescription('Enter 0 or more');
     expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({ value: -5, probability: 10, stage: 'new' });
+  });
+
+  it('an edit that changes the stage sends only the stage, so the server applies the rules', async () => {
+    const calls = setup({ 'PATCH /api/deals/7': saved }, deal);
+    await userEvent.selectOptions(screen.getByLabelText(/^Stage/), 'won');
+    expect(screen.getByLabelText(/^Close date/)).toHaveAccessibleDescription(/sets the close date to today/);
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() => expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ stage: 'won', probability: 100 }));
+  });
+
+  it('a probability and close date typed back to their old values are still sent with a change of stage', async () => {
+    const calls = setup({ 'PATCH /api/deals/7': saved }, deal);
+    await userEvent.selectOptions(screen.getByLabelText(/^Stage/), 'lost');
+    const probability = screen.getByLabelText('Probability of close (%)');
+    expect(probability).toHaveValue(0);
+    await userEvent.clear(probability);
+    await userEvent.type(probability, '60');
+    const closeDate = screen.getByLabelText(/^Close date/);
+    fireEvent.change(closeDate, { target: { value: '2026-10-20' } });
+    fireEvent.change(closeDate, { target: { value: '2026-10-15' } });
+    expect(closeDate).not.toHaveAccessibleDescription(/sets the close date to today/);
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ stage: 'lost', probability: 60, close_date: '2026-10-15' }),
+    );
   });
 });

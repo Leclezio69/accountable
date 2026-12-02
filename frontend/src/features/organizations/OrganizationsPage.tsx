@@ -57,10 +57,13 @@ export function OrganizationsPage() {
           Add organization
         </button>
       </PageHeader>
-      {isPending ? (
-        <p className="muted">Loading organizations…</p>
-      ) : error ? (
-        <p role="alert">{errorMessage(error)}</p>
+      {/* A failed refresh keeps the last data, so it stays on screen (UI-4). */}
+      {!data ? (
+        isPending ? (
+          <p className="muted">Loading organizations…</p>
+        ) : (
+          <p role="alert">{errorMessage(error)}</p>
+        )
       ) : (
         <DataTable
           data={data}

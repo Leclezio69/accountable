@@ -29,7 +29,8 @@ export type TimelineOwner = 'organizations' | 'contacts' | 'deals';
 export interface ActivityInput {
   type: ActivityType;
   description: string;
-  occurred_at: string;
+  /** Left out to mean now, so the server stamps it. */
+  occurred_at?: string;
   follow_up_date: string | null;
 }
 
@@ -83,6 +84,20 @@ function applyDone(queryClient: QueryClient, id: number, done: boolean) {
   );
 }
 
+/** The dashboard lists follow-ups as the server does: by follow-up date, then when they were logged. */
+function followUpOrder(a: Entry, b: Entry): number {
+  return (a.follow_up_date ?? '').localeCompare(b.follow_up_date ?? '') || Date.parse(a.occurred_at) - Date.parse(b.occurred_at) || a.id - b.id;
+}
+
+/** Puts a follow-up back on the dashboard's list, in its place, after a tick that failed to save. */
+function putBackOnDashboard(queryClient: QueryClient, entry: Entry) {
+  queryClient.setQueryData<DashboardWithFollowUps>(['dashboard'], (dashboard) =>
+    dashboard && !dashboard.follow_ups.some((other) => other.id === entry.id)
+      ? { ...dashboard, follow_ups: [...dashboard.follow_ups, entry].sort(followUpOrder) }
+      : dashboard,
+  );
+}
+
 /**
  * Marks a follow-up done or not done, from the dashboard or any timeline (ACT-4). The tick shows straight away,
  * and goes back with a message if the save fails.
@@ -93,12 +108,16 @@ export function useSetDone() {
     mutationFn: ({ entry, done }: { entry: Entry; done: boolean }) => api.patch<Entry>(`/activities/${entry.id}`, { done }),
     onMutate: async ({ entry, done }) => {
       await queryClient.cancelQueries({ predicate: (query) => query.queryKey.at(-1) === 'timeline' || query.queryKey[0] === 'dashboard' });
-      const snapshot = queryClient.getQueriesData({});
+      const listed = queryClient
+        .getQueryData<DashboardWithFollowUps>(['dashboard'])
+        ?.follow_ups.find((other) => other.id === entry.id);
       applyDone(queryClient, entry.id, done);
-      return { snapshot };
+      return { listed };
     },
-    onError: (error, { entry }, context) => {
-      context?.snapshot.forEach(([key, data]) => queryClient.setQueryData(key, data));
+    onError: (error, { entry, done }, context) => {
+      // Undo only this tick, so another tick, or data that arrived since, isn't undone with it.
+      applyDone(queryClient, entry.id, !done);
+      if (context?.listed) putBackOnDashboard(queryClient, context.listed);
       toast.error(`Couldn't update "${entry.description}". ${errorMessage(error)}`);
     },
     onSettled: () => queryClient.invalidateQueries(),

@@ -170,3 +170,27 @@ test.describe('a move that fails to save', () => {
     expect((await api.get(`/deals/${deal.id}`)).stage).toBe('new');
   });
 });
+
+test.describe("a move when the server can't be reached", () => {
+  test.use({ allowedConsoleError: /ERR_CONNECTION_REFUSED/ });
+
+  test('puts the card back and keeps the board on screen', async ({ page, api }) => {
+    const org = await api.organization();
+    const deal = await api.deal(org.id, { stage: 'new' });
+    await page.goto('/pipeline');
+    await expect(card(page, deal.id)).toBeVisible();
+    // From here on every request fails, as if the server had stopped.
+    let listRequests = 0;
+    await page.route('**/api/**', (route) => {
+      if (new URL(route.request().url()).pathname === '/api/deals') listRequests += 1;
+      return route.abort('connectionrefused');
+    });
+
+    await drag(page, card(page, deal.id), cards(page, 'Proposal'));
+    await expect(page.getByText(`Couldn't move ${deal.name}, so it's back where it was.`)).toBeVisible();
+    // The refresh after the failed move is tried three times, about 3 seconds apart in all, then gives up.
+    await expect.poll(() => listRequests, { timeout: 10_000 }).toBe(3);
+    await expect(page.getByText("Couldn't load the latest data, so this page may be out of date.")).toBeVisible();
+    await expect(cards(page, 'New').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
+  });
+});

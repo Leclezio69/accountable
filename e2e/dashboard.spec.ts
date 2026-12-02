@@ -68,3 +68,20 @@ test('the overdue follow-ups tile turns to the alert colour', async ({ page }) =
   expect(count).toBeGreaterThan(0);
   await expect(tile.locator('[data-testid="overdue-count"]').locator('..')).toHaveCSS('color', 'rgb(196, 58, 91)');
 });
+
+test.describe("the dashboard when the server can't be reached", () => {
+  test.use({ allowedConsoleError: /ERR_CONNECTION_REFUSED/ });
+
+  test('keeps the last figures on screen and says they may be out of date', async ({ page }) => {
+    await page.goto('/');
+    const figure = await page.getByTestId('open-pipeline').textContent();
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Deals' }).click();
+    await expect(page.getByRole('heading', { name: 'Deals' })).toBeVisible();
+    // From here on every request fails, as if the server had stopped.
+    await page.route('**/api/**', (route) => route.abort('connectionrefused'));
+
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Dashboard' }).click();
+    await expect(page.getByText("Couldn't load the latest data, so this page may be out of date.")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('open-pipeline')).toHaveText(figure ?? '');
+  });
+});

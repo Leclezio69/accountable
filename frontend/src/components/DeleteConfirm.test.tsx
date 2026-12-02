@@ -55,3 +55,23 @@ describe('listCounts', () => {
     expect(listCounts([[9, 'activity', 'activities']])).toBe('9 activities');
   });
 });
+
+describe('DeleteConfirm while deleting', () => {
+  it("can't be closed until the delete has finished, so a failure is still shown", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <DeleteConfirm
+        open
+        onOpenChange={onOpenChange}
+        title="Delete deal"
+        name="Fleet tracking pilot"
+        consequences="This also deletes 9 activities."
+        busy
+        onConfirm={() => {}}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    await userEvent.keyboard('{Escape}');
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});

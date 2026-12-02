@@ -41,10 +41,13 @@ export function PipelinePage() {
           </dl>
         )}
       </PageHeader>
-      {isPending ? (
-        <p className="muted">Loading the pipeline…</p>
-      ) : error ? (
-        <p role="alert">{errorMessage(error)}</p>
+      {/* A failed refresh keeps the last data, so it stays on screen (UI-4). */}
+      {!deals ? (
+        isPending ? (
+          <p className="muted">Loading the pipeline…</p>
+        ) : (
+          <p role="alert">{errorMessage(error)}</p>
+        )
       ) : (
         <Board deals={deals} onAdd={setAdding} />
       )}

@@ -50,6 +50,8 @@ interface DataTableProps<T extends RowData> {
   toolbar?: ReactNode;
   /** Shown instead of the empty-table message when the table is empty only because of a filter. */
   filteredEmptyMessage?: string;
+  /** A filter outside the table, such as the Contacts status. Changing it goes back to the first page, as a new search does. */
+  filterKey?: string;
 }
 
 const features = tableFeatures({
@@ -79,8 +81,17 @@ export function DataTable<T extends RowData>({
   onDelete,
   toolbar,
   filteredEmptyMessage,
+  filterKey,
 }: DataTableProps<T>) {
   const [search, setSearch] = useState('');
+  // The page is kept when the rows are fetched again after a save or delete, so it's held here rather than
+  // left to the table, which would go back to the first page whenever its data changes.
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: PAGE_SIZE });
+  const [shownFilter, setShownFilter] = useState(filterKey);
+  if (filterKey !== shownFilter) {
+    setShownFilter(filterKey);
+    setPagination((current) => ({ ...current, pageIndex: 0 }));
+  }
 
   const columnDefs = useMemo<ColumnDef<typeof features, T, unknown>[]>(
     () =>
@@ -109,16 +120,20 @@ export function DataTable<T extends RowData>({
     getColumnCanGlobalFilter: (column) => searchable.has(column.id),
     sortDescFirst: false,
     enableSortingRemoval: false,
+    autoResetPageIndex: false,
     initialState: {
       sorting: [{ id: 'name', desc: false }],
-      pagination: { pageIndex: 0, pageSize: PAGE_SIZE },
     },
-    state: { globalFilter: search },
+    state: { globalFilter: search, pagination },
     onGlobalFilterChange: (value) => setSearch(typeof value === 'function' ? value(search) : value),
+    onPaginationChange: (value) => setPagination(typeof value === 'function' ? value(pagination) : value),
   });
 
   const byId = useMemo(() => new Map(columns.map((column) => [column.id, column])), [columns]);
   const matching = table.getFilteredRowModel().rows.length;
+  // After a delete, the page it was on may have no rows left. Then it shows the last page.
+  const lastPage = Math.max(0, Math.ceil(matching / PAGE_SIZE) - 1);
+  if (pagination.pageIndex > lastPage) setPagination((current) => ({ ...current, pageIndex: lastPage }));
   const { pageIndex } = table.state.pagination;
   const first = matching === 0 ? 0 : pageIndex * PAGE_SIZE + 1;
   const last = Math.min(matching, (pageIndex + 1) * PAGE_SIZE);

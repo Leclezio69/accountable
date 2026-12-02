@@ -26,7 +26,8 @@ function DealRecord({ id }: { id: number }) {
 
   if (isPending) return <p className="muted">Loading…</p>;
   if (isNotFound(error)) return <NotFound kind="deal" backTo="/deals" backLabel="Back to deals" />;
-  if (error) return <p role="alert">{errorMessage(error)}</p>;
+  // A failed refresh keeps the last data, so it stays on screen (UI-4).
+  if (!deal) return <p role="alert">{errorMessage(error)}</p>;
 
   return (
     <article>

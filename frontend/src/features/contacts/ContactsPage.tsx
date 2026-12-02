@@ -94,10 +94,13 @@ export function ContactsPage() {
           Add contact
         </button>
       </PageHeader>
-      {isPending ? (
-        <p className="muted">Loading contacts…</p>
-      ) : error ? (
-        <p role="alert">{errorMessage(error)}</p>
+      {/* A failed refresh keeps the last data, so it stays on screen (UI-4). */}
+      {!data ? (
+        isPending ? (
+          <p className="muted">Loading contacts…</p>
+        ) : (
+          <p role="alert">{errorMessage(error)}</p>
+        )
       ) : (
         <DataTable
           data={shown}
@@ -106,6 +109,7 @@ export function ContactsPage() {
           rowLabel={(c) => c.name}
           noun={{ one: 'contact', many: 'contacts' }}
           toolbar={filter}
+          filterKey={status ?? 'all'}
           filteredEmptyMessage={status && data.length > 0 ? `No ${STATUS_INFO[status].plural.toLowerCase()} yet.` : undefined}
           onAdd={() => setDialog({ kind: 'add' })}
           onEdit={(contact) => setDialog({ kind: 'edit', contact })}

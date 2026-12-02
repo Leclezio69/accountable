@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 
 type Handler = (body: unknown) => { status: number; body?: unknown };
 
@@ -25,6 +25,26 @@ export function mockApi(routes: Record<string, Handler | unknown>) {
     }),
   );
   return calls;
+}
+
+/**
+ * Holds each request whose path matches until the test answers it, so a test can act while a save is under
+ * way. Any other request fails, as if the server had stopped.
+ */
+export function holdApi(pattern: RegExp) {
+  const waiting = new Map<string, (response: Response) => void>();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) => {
+      if (!pattern.test(url)) return Promise.reject(new TypeError('Failed to fetch'));
+      return new Promise<Response>((resolve) => waiting.set(url, resolve));
+    }),
+  );
+  /** Answers the request to `url` once it has been sent. */
+  return async (url: string, status: number, body: unknown = { message: 'Something went wrong on the server' }) => {
+    await waitFor(() => expect(waiting.has(url)).toBe(true));
+    act(() => waiting.get(url)!(new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })));
+  };
 }
 
 export function renderWithProviders(ui: ReactNode) {

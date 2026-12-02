@@ -52,6 +52,15 @@ The end-to-end tests start their own backend on port 8001 and frontend on port 5
 - **Phase 7, dashboard:** the open pipeline panel, stat tiles, revenue line chart, deals won bar chart, funnel, follow-ups and recent activity.
 - **Phase 8, finish:** the smoke test covers every page, the labels, the name links and working offline.
 - **Mockup check (criterion 7):** the dashboard and pipeline were compared with `docs/mockups/2-midnight.html` in Playwright at 1440px wide, using the sample data as of the mockup's date. They match to within 2px. The page margins (32px) and the label size (12/16) follow the spec rather than the mockup. The sample data itself differs a little: it has 15 open follow-ups rather than 13, and logs the deal won today at 8:40 AM rather than 10:42 AM.
+- **Review fixes (against `docs/REVIEW.md`):**
+  - The deal edit form now sends a probability or close date typed in by hand, even when it matches the old value, so a change of stage doesn't replace it.
+  - The activity composer's "When" now follows the clock until it's changed, and the server stamps the entry.
+  - A failed background refresh, such as when the server has stopped, keeps the last data on screen instead of replacing the page with an error (UI-4), and a message says it may be out of date.
+  - On the board, a move that fails while another is still saving puts back only its own card. The deals are fetched again only once no move is being saved, so a card being saved doesn't jump back.
+  - Editing an activity sends its time only when it's changed, so the entry keeps its seconds and its place on the timeline. A cleared time shows an error next to the field.
+  - The tables stay on their page after a save or delete, and go back to the first page only for a new search or status filter. If the page has no rows left, they show the last page.
+  - Form and delete dialogs can't be closed while their save or delete is under way, so a failure is still shown.
+  - A Done tick that fails to save undoes only itself, and puts the follow-up back in its place on the dashboard.
 
 ## Not checked by the tests
 

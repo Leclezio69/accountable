@@ -21,10 +21,13 @@ export function DashboardPage() {
       <PageHeader title="Dashboard">
         {dashboard && <p className="accent">{formatLongDate(dashboard.today)}</p>}
       </PageHeader>
-      {isPending ? (
-        <p className="muted">Loading the dashboard…</p>
-      ) : error ? (
-        <p role="alert">{errorMessage(error)}</p>
+      {/* A failed refresh keeps the last data, so it stays on screen (UI-4). */}
+      {!dashboard ? (
+        isPending ? (
+          <p className="muted">Loading the dashboard…</p>
+        ) : (
+          <p role="alert">{errorMessage(error)}</p>
+        )
       ) : (
         <div className={styles.grid}>
           <OpenPipelinePanel dashboard={dashboard} />

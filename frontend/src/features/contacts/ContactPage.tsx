@@ -26,7 +26,8 @@ function ContactRecord({ id }: { id: number }) {
 
   if (isPending) return <p className="muted">Loading…</p>;
   if (isNotFound(error)) return <NotFound kind="contact" backTo="/contacts" backLabel="Back to contacts" />;
-  if (error) return <p role="alert">{errorMessage(error)}</p>;
+  // A failed refresh keeps the last data, so it stays on screen (UI-4).
+  if (!contact) return <p role="alert">{errorMessage(error)}</p>;
 
   return (
     <article>

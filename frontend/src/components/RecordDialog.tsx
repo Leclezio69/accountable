@@ -36,7 +36,8 @@ export function RecordDialog({
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    // While saving it stays open, so a save that fails can still say so next to its fields (UI-4).
+    <Dialog.Root open={open} onOpenChange={(next) => (next || !busy) && onOpenChange(next)}>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
         <Dialog.Content
@@ -62,7 +63,7 @@ export function RecordDialog({
             )}
             <div className={styles.actions}>
               <Dialog.Close asChild>
-                <button type="button" className="button button-secondary">
+                <button type="button" className="button button-secondary" disabled={busy}>
                   Cancel
                 </button>
               </Dialog.Close>

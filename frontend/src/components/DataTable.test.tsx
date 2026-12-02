@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DataTable, type Column } from './DataTable';
@@ -139,5 +139,63 @@ describe('DataTable', () => {
     expect(onEdit).toHaveBeenCalledWith(someOrgs[0]);
     await userEvent.click(screen.getByRole('button', { name: 'Delete Ironbridge Manufacturing' }));
     expect(onDelete).toHaveBeenCalledWith(someOrgs[2]);
+  });
+});
+
+describe('DataTable paging when its rows change', () => {
+  const orgs = (count: number): Org[] =>
+    Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `Org ${String(i + 1).padStart(3, '0')}`, industry: null, notes: '', value: i }));
+
+  function renderPaged(data: Org[]) {
+    const table = (rows: Org[], filterKey?: string) => (
+      <DataTable
+        data={rows}
+        columns={columns}
+        rowKey={(o) => o.id}
+        rowLabel={(o) => o.name}
+        noun={{ one: 'organization', many: 'organizations' }}
+        filterKey={filterKey}
+        onAdd={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    );
+    const { rerender } = render(table(data));
+    // The table queues some of its own updates until just after a render, so wait for those too.
+    return async (rows: Org[], filterKey?: string) => {
+      rerender(table(rows, filterKey));
+      await act(async () => {});
+    };
+  }
+
+  it('stays on its page when the rows are fetched again after a save', async () => {
+    const data = orgs(120);
+    const update = renderPaged(data);
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByText('51–100 of 120')).toBeInTheDocument();
+
+    await update(data.map((o) => (o.id === 60 ? { ...o, industry: 'Media' } : { ...o })));
+    expect(screen.getByText('51–100 of 120')).toBeInTheDocument();
+  });
+
+  it('shows the last page when the page it was on no longer has any rows', async () => {
+    const data = orgs(120);
+    const update = renderPaged(data);
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByText('101–120 of 120')).toBeInTheDocument();
+
+    await update(data.slice(0, 100));
+    expect(screen.getByText('51–100 of 100')).toBeInTheDocument();
+  });
+
+  it('goes back to the first page when a filter outside the table changes, as a new search does', async () => {
+    const data = orgs(120);
+    const update = renderPaged(data);
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByText('51–100 of 120')).toBeInTheDocument();
+
+    await update(data, 'customer');
+    expect(screen.getByText('1–50 of 120')).toBeInTheDocument();
   });
 });
