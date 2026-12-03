@@ -43,6 +43,8 @@ ESLint uses the recommended TypeScript, React Hooks and accessibility rules. Bot
 
 `npm install` also sets up a git pre-commit hook (lefthook). It formats the staged files, then runs lint, the type checks and gitleaks, in about 5-10 seconds; it skips the tests. To skip it once, commit with `LEFTHOOK=0 git commit ...`.
 
+On GitHub, `.github/workflows/ci.yml` runs on every push to any branch. It scans the repo with gitleaks first, so a leaked secret fails the run straight away, then runs `npm run check` with the Google Chrome already on the runner. If it fails, the Playwright report is saved with the run for 14 days. It needs no secrets.
+
 ## Test
 
 ```
