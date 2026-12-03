@@ -21,6 +21,8 @@ Each change has a folder named after its branch, `docs/changes/<branch name>/`, 
 
 Only read the current change's folder, the one named after the current branch (`git branch --show-current`). Don't read the other folders: they're records of past changes and may no longer be true. If the current branch has no folder, read none of them.
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 ## Checks
 
 Run `npm run check` and see it pass before calling a piece of work done. It runs Prettier, ESLint, ruff format, ruff check, tsc, ty, gitleaks and `npm test` (with at least 80% unit test coverage), carries on past a failure, and ends with a summary of what passed and failed. `npm run check:quick` does the same without the end-to-end tests, for quicker runs while working. `npm run format` fixes the formatting.
