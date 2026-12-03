@@ -41,6 +41,8 @@ This runs Prettier and ESLint on the frontend, ruff format and ruff check on the
 
 ESLint uses the recommended TypeScript, React Hooks and accessibility rules. Both ESLint and ruff allow a cyclomatic complexity of at most 15 per function. The unit tests must cover at least 80% of the frontend (lines, statements, functions and branches) and of the backend.
 
+`npm install` also sets up a git pre-commit hook (lefthook). It formats the staged files, then runs lint, the type checks and gitleaks, in about 5-10 seconds; it skips the tests. To skip it once, commit with `LEFTHOOK=0 git commit ...`.
+
 ## Test
 
 ```

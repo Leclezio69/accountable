@@ -27,6 +27,12 @@ Run `npm run check` and see it pass before calling a piece of work done. It runs
 
 Fix what the checks find. Don't weaken a rule, add a disable comment or exclude a file from coverage; if a rule doesn't suit the project, ask first.
 
+Hooks run some of this for you:
+
+- **Git pre-commit** (lefthook, `lefthook.yml`): formats the staged files and adds the fixes to the commit, then runs ESLint and ruff check on the staged files, tsc, ty and gitleaks. It skips the tests.
+- **Claude Code Stop** (`scripts/hooks/check-on-stop.mjs`): runs `npm run check:quick` when you finish a turn. If it fails, you get the failing output and must fix it. It sends you back once; the next time you finish, it lets you stop.
+- **Claude Code PreToolUse** (`scripts/hooks/protect-env.mjs`): refuses any edit to a `.env` file, and any shell command that names one. Ask the user to change `.env` themselves.
+
 ## Tests
 
 `npm test` runs the frontend tests (type check and Vitest with coverage), the backend tests (pytest with coverage) and the end-to-end tests (Playwright, in Chrome), and exits non-zero if any test fails. It stops at the first part that fails, so fix that and run it again. A test left marked `.only` also fails it.
