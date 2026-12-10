@@ -62,7 +62,8 @@ export function RevenueChart({ months }: { months: MonthTotals[] }) {
             strokeWidth={2}
           />
         )}
-        activeDot={{ r: 5 }}
+        // Recharts rings the hovered dot in white by default, which would show on black panels.
+        activeDot={{ r: 5, stroke: 'var(--panel)' }}
         isAnimationActive={false}
       >
         <LabelList

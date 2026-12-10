@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -16,6 +16,9 @@ describe('NotFound', () => {
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
     expect(screen.getByText("That deal doesn't exist. It may have been deleted.")).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Not found' })).getByRole('button')).toHaveAccessibleName(
+      'Dark mode',
+    );
     await userEvent.click(screen.getByRole('link', { name: 'Back to deals' }));
     expect(screen.getByRole('heading', { level: 1, name: 'All deals' })).toBeInTheDocument();
   });

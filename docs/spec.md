@@ -494,6 +494,7 @@ Dark mode has no mockup. It follows the brand's dark surfaces and the dark value
 | `--divider` | `#E3EAEC` | `#1F3A44` | lines between table rows and chart gridlines, never round a panel or along one edge of it |
 | `--hover` | `#F5F8F9` | `#0B2833` | row and button hover |
 | `--field-border` | `#CDD8DB` | `#4A6670` | the outline of form fields and the search box |
+| `--chart-cursor-line` | `#CDD8DB` | `#4A6670` | the line under the pointer on the revenue chart, a faint guide in both modes |
 
 *Brand colours and their shades*
 
@@ -719,7 +720,7 @@ The sample data is for a small business that sells services or software to other
 | Folder | What it holds |
 |---|---|
 | `main.tsx`, `App.tsx` | Font imports, the query client, the router with the routes in 2.5, and the Sonner toaster |
-| `styles/` | `tokens.css` holds the tokens from 2.7 as CSS variables, light mode on `:root` and dark mode on `:root[data-mode='dark']`. `global.css` holds the type scale, the reset and the focus ring |
+| `styles/` | `tokens.css` holds the tokens from 2.7 as CSS variables, light mode on `:root` and dark mode on `:root[data-mode='dark']`. `global.css` holds the type scale, the reset and the focus ring. Both are linked from `index.html`, so they apply before the first paint |
 | `lib/` | Logic with no UI: the `fetch` wrapper (`api.ts`), formatting and dates, the shared rules, the stages and statuses with their names, colours and usual probabilities, reading a record id from the page address, and reading and saving the mode (`mode.ts`) |
 | `components/` | Shared UI that doesn't fetch or change records: the app shell, sidebar, page header, data table, record dialog, delete confirmation, field, badges, stat tile, not-found message and mode toggle |
 | `features/organizations/`, `contacts/`, `deals/` | Each record type's list page, record page, form, delete confirmation and `queries.ts` with its TanStack Query hooks. Contacts and deals also have the short lists shown on other records' pages |

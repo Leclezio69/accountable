@@ -1,6 +1,7 @@
 import { ArrowLeft, Pencil, Plus, Trash } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { ModeToggle } from '../../components/ModeToggle';
 import { NotFound } from '../../components/NotFound';
 import { errorMessage, isNotFound } from '../../lib/api';
 import { displayWebsite, formatCount, formatMoney } from '../../lib/format';
@@ -28,11 +29,23 @@ function OrganizationRecord({ id }: { id: number }) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const navigate = useNavigate();
 
-  if (isPending) return <p className="muted">Loading…</p>;
+  if (isPending)
+    return (
+      <div className="page-message">
+        <p className="muted">Loading…</p>
+        <ModeToggle />
+      </div>
+    );
   if (isNotFound(error))
     return <NotFound kind="organization" backTo="/organizations" backLabel="Back to organizations" />;
   // A failed refresh keeps the last data, so it stays on screen (UI-4).
-  if (!organization) return <p role="alert">{errorMessage(error)}</p>;
+  if (!organization)
+    return (
+      <div className="page-message">
+        <p role="alert">{errorMessage(error)}</p>
+        <ModeToggle />
+      </div>
+    );
 
   const close = () => setDialog(null);
 
@@ -62,6 +75,7 @@ function OrganizationRecord({ id }: { id: number }) {
               <Trash size={16} aria-hidden="true" />
               Delete
             </button>
+            <ModeToggle />
           </div>
         </div>
         <dl className="facts">

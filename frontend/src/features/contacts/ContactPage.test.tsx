@@ -58,6 +58,7 @@ describe('ContactPage', () => {
   it('shows their details, their deals and their timeline', async () => {
     openPage('/contacts/7', { 'GET /api/contacts/7': dana });
     expect(screen.getByText('Loading…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument();
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Dana Ortiz' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Contacts' })).toHaveAttribute('href', '/contacts');
@@ -147,5 +148,17 @@ describe('ContactPage', () => {
       'GET /api/contacts/7': () => ({ status: 500, body: { message: 'The database is busy. Try again.' } }),
     });
     expect(await screen.findByRole('alert')).toHaveTextContent('The database is busy. Try again.');
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument();
+  });
+
+  it('has the mode toggle after Edit and Delete', async () => {
+    openPage('/contacts/7', { 'GET /api/contacts/7': dana });
+    const title = await screen.findByRole('heading', { level: 1, name: 'Dana Ortiz' });
+    const buttons = within(title.closest('header')!).getAllByRole('button');
+    expect(buttons.map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual([
+      'Edit',
+      'Delete',
+      'Dark mode',
+    ]);
   });
 });

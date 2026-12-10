@@ -41,6 +41,6 @@
 }
 
 .alert .mark {
-  background: var(--raspberry-text);
-  color: #ffffff;
+  background: var(--raspberry-fill);
+  color: var(--white);
 }

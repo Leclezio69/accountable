@@ -38,13 +38,15 @@
   color: var(--ink);
 }
 
+/* Won and Lost swap looks in dark mode (Concern 9). */
 .head_won {
-  background: var(--ink);
-  color: var(--sea-mist);
+  background: var(--won-fill);
+  color: var(--won-text);
 }
 
 .head_lost {
-  background: var(--sea-mist);
+  background: var(--lost-fill);
+  color: var(--lost-text);
 }
 
 .columnTitle {
@@ -69,16 +71,21 @@
 }
 
 .addButton:hover {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--tint-hover);
   color: inherit;
 }
 
 .head_won .addButton:hover {
-  background: rgba(205, 216, 219, 0.15);
+  background: var(--won-hover);
 }
 
+/* Cerulean doesn't show on the Won fill in either mode, or on the Lost fill in dark mode. */
 .head_won :focus-visible {
-  outline-color: var(--sea-green);
+  outline-color: var(--won-focus);
+}
+
+.head_lost :focus-visible {
+  outline-color: var(--lost-focus);
 }
 
 .columnValue {
@@ -127,7 +134,7 @@
 
 /* The gap where the lifted card will land. */
 .placeholder {
-  background: rgba(7, 59, 76, 0.06);
+  background: var(--drop-gap);
 }
 
 .placeholder > * {

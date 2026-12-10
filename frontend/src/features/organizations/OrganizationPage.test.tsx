@@ -86,6 +86,7 @@ describe('OrganizationPage', () => {
   it('shows its details, notes, contacts, deals and timeline', async () => {
     setup({ 'GET /api/organizations/1': brightpath });
     expect(screen.getByText('Loading…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument();
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Brightpath Logistics' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Organizations' })).toHaveAttribute('href', '/organizations');
@@ -139,6 +140,18 @@ describe('OrganizationPage', () => {
   it("says why the organization couldn't load", async () => {
     setup({ 'GET /api/organizations/1': () => ({ status: 500, body: { message: 'The database is locked.' } }) });
     expect(await screen.findByRole('alert')).toHaveTextContent('The database is locked.');
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument();
+  });
+
+  it('has the mode toggle after Edit and Delete', async () => {
+    setup({ 'GET /api/organizations/1': brightpath });
+    const title = await screen.findByRole('heading', { level: 1, name: 'Brightpath Logistics' });
+    const buttons = within(title.closest('header')!).getAllByRole('button');
+    expect(buttons.slice(-3).map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual([
+      'Edit',
+      'Delete',
+      'Dark mode',
+    ]);
   });
 
   it('edits the organization', async () => {

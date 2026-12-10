@@ -29,7 +29,7 @@
   width: 100%;
   height: 40px;
   padding: 0 12px 0 38px;
-  border: 1px solid var(--sea-mist);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius-control);
   background: var(--panel);
 }

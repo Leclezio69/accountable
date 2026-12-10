@@ -133,13 +133,14 @@ textarea {
   opacity: 0.6;
 }
 
+/* Text on Sea Green is Midnight in both modes. */
 .button-primary {
   background: var(--sea-green);
-  color: var(--ink);
+  color: var(--midnight);
 }
 
 .button-primary:hover:not(:disabled) {
-  background: #05c492;
+  background: var(--sea-green-hover);
 }
 
 .button-secondary {
@@ -152,12 +153,12 @@ textarea {
 }
 
 .button-danger {
-  background: var(--raspberry-text);
-  color: #ffffff;
+  background: var(--raspberry-fill);
+  color: var(--white);
 }
 
 .button-danger:hover:not(:disabled) {
-  background: #ad3350;
+  background: var(--raspberry-fill-hover);
 }
 
 .icon-button {
@@ -183,9 +184,10 @@ textarea {
   color: var(--raspberry-text);
 }
 
-/* Toasts */
-[data-sonner-toaster] {
-  --normal-bg: var(--panel);
+/* Toasts. Sonner adds its stylesheet after this one and sets its own colours and font on
+   [data-sonner-toaster][data-sonner-theme], so this selector is one step more specific to win. */
+:root [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--raised);
   --normal-text: var(--ink);
   --normal-border: transparent;
   font-family: var(--font-sans);
@@ -239,8 +241,17 @@ textarea {
 .record-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-left: auto;
+}
+
+/* A record page's loading or error line, with the mode toggle on its right. */
+.page-message {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
 }
 
 .facts {

@@ -2,6 +2,8 @@
 
 The MVP, from `docs/changes/mvp/intent.md`, is built, following the eight phases of `docs/changes/mvp/plan.md`, and `npm test` passes. What's left is the walk-through by a person in a real browser (success criterion 8), and checking Edge, Safari and Firefox by hand (RUN-3).
 
+Dark mode, from `docs/changes/dark-mode/intent.md`, is built too, following `docs/changes/dark-mode/plan.md`.
+
 ## Install (once)
 
 1. Install [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv/), Google Chrome (the end-to-end tests use it) and [gitleaks](https://github.com/gitleaks/gitleaks) (`npm run check` uses it).
@@ -76,9 +78,15 @@ The end-to-end tests start their own backend on port 8001 and frontend on port 5
   - Form and delete dialogs can't be closed while their save or delete is under way, so a failure is still shown.
   - A Done tick that fails to save undoes only itself, and puts the follow-up back in its place on the dashboard.
 - **Checks:** `npm run check` (and `check:quick`, `format`) runs Prettier, ESLint, ruff, tsc, ty, gitleaks and the tests with at least 80% coverage, and passes. Getting there fixed the backend's type errors, made the whole pipeline card a link to its deal (so it no longer has a click handler without a keyboard equivalent), split up two functions over the complexity limit, and added unit tests for the pages and charts that had none.
+- **Dark mode (UI-6):**
+  - A "Dark mode" button at the right end of every page's title row switches the mode. The choice is kept in `localStorage`, and an inline script in `index.html` applies it before the first paint.
+  - Every colour is a token in `tokens.css`, with dark values on `:root[data-mode='dark']`. `tokens.test.ts` checks both modes' contrast and fails on any colour value outside `tokens.css`.
+  - Light mode looks as it did: screenshots with the toggle hidden match the ones taken before the change pixel for pixel. The one exception is toasts, which now take the app's colours and font instead of Sonner's own (plan Risk 2).
+  - `e2e/mode.spec.ts` covers the toggle, the choice kept after a reload, opening straight in dark mode, every section, dialogs, tooltips, messages and the keyboard. The screenshots are in `docs/changes/dark-mode/`.
+  - Edge was checked with Playwright: the toggle, the remembered choice, and dark date fields and drop-down lists.
 
 ## Not checked by the tests
 
 - **Criterion 8:** a person's full walk-through of every section and action in a real browser.
-- **RUN-3:** Edge, Safari and Firefox. The tests only run in Chrome.
+- **RUN-3:** Edge, Safari and Firefox. The tests only run in Chrome. For dark mode, Safari and Firefox are still to check by hand, including an open date picker and drop-down list.
 - **Windows and Linux:** the commands avoid shell-specific syntax, but they have only been run on a Mac.

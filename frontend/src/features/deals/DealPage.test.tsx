@@ -51,6 +51,7 @@ describe('DealPage', () => {
   it('shows the deal, its money, its links and its timeline', async () => {
     setup();
     expect(screen.getByText('Loading…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument();
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Route planning license' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Deals' })).toHaveAttribute('href', '/deals');
@@ -94,6 +95,18 @@ describe('DealPage', () => {
   it('says what went wrong when the deal cannot be loaded', async () => {
     setup({ 'GET /api/deals/7': () => ({ status: 503, body: { message: 'The database is busy. Try again.' } }) });
     expect(await screen.findByRole('alert')).toHaveTextContent('The database is busy. Try again.');
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument();
+  });
+
+  it('has the mode toggle after Edit and Delete', async () => {
+    setup();
+    const title = await screen.findByRole('heading', { level: 1, name: 'Route planning license' });
+    const buttons = within(title.closest('header')!).getAllByRole('button');
+    expect(buttons.map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual([
+      'Edit',
+      'Delete',
+      'Dark mode',
+    ]);
   });
 
   it('opens the deal form filled in from Edit', async () => {

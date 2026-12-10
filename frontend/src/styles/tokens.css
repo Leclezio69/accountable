@@ -1,17 +1,24 @@
-/* Design tokens from docs/spec.md 2.7. Ratios are against white and --bg. */
+/* Design tokens from docs/spec.md 2.7. Every colour lives here. Light mode is the default, and its ratios are
+   against white and --bg. */
 :root {
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
+  /* Surfaces and text */
   --bg: #f0f4f5;
   --panel: #ffffff;
+  --raised: #ffffff;
   --ink: #073b4c;
   --ink-muted: #4c727e;
   --divider: #e3eaec;
   --hover: #f5f8f9;
+  --field-border: #cdd8db;
+  --chart-cursor-line: #cdd8db;
 
+  /* Brand colours and their shades */
   --sea-green: #06d6a0;
+  --sea-green-hover: #05c492;
   --sea-green-line: #04a57b;
   --sea-green-text: #037c5d;
   --sea-green-tint: #d7f8f0;
@@ -27,10 +34,78 @@
   --raspberry: #ef476f;
   --raspberry-text: #c43a5b;
   --raspberry-tint: #fce2e8;
+  --raspberry-fill: #c43a5b;
+  --raspberry-fill-hover: #ad3350;
+  --midnight: #073b4c;
   --sea-mist: #cdd8db;
+  --white: #ffffff;
 
+  /* Won and Lost (Concern 9) */
+  --won-fill: var(--midnight);
+  --won-text: var(--sea-mist);
+  --won-focus: var(--sea-green);
+  --lost-fill: var(--sea-mist);
+  --lost-text: var(--midnight);
+  --lost-focus: var(--cerulean);
+
+  /* See-through colours and shadows */
   --shadow-lift: 0 6px 24px rgba(7, 59, 76, 0.16);
+  --shadow-small: 0 1px 2px rgba(7, 59, 76, 0.08);
+  --scrim: rgba(7, 59, 76, 0.4);
+  --drop-gap: rgba(7, 59, 76, 0.06);
+  --chart-cursor: rgba(7, 59, 76, 0.05);
+  --tint-hover: rgba(255, 255, 255, 0.55);
+  --won-hover: rgba(205, 216, 219, 0.15);
+  --sidebar-hover: rgba(205, 216, 219, 0.1);
+
   --radius-panel: 16px;
   --radius-card: 12px;
   --radius-control: 10px;
+}
+
+/* Dark mode. Ratios are against black, the dark page and the raised surface. Tokens not set here are the same in
+   both modes. color-scheme makes the browser draw its own date pickers, drop-down lists and scrollbars dark. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces and text */
+  --bg: #04232e;
+  --panel: #000000;
+  --raised: #102f3a;
+  --ink: #cdd8db;
+  --ink-muted: #8aa3ab;
+  --divider: #1f3a44;
+  --hover: #0b2833;
+  --field-border: #4a6670;
+  --chart-cursor-line: #4a6670;
+
+  /* Lighter shades for coloured text on dark surfaces (Concern 10) */
+  --sea-green-line: #06d6a0;
+  --sea-green-text: #44e0b8;
+  --sea-green-tint: #013326;
+  --marigold-text: #ffd074;
+  --marigold-tint: #3d2e11;
+  --coral-text: #f9a990;
+  --coral-tint: #3b221a;
+  --cerulean-text: #4db4dc;
+  --cerulean-tint: #04212b;
+  --raspberry-text: #f4708f;
+  --raspberry-tint: #39111b;
+
+  /* Won and Lost swap looks (Concern 9) */
+  --won-fill: var(--sea-mist);
+  --won-text: var(--midnight);
+  --won-focus: var(--midnight);
+  --lost-fill: #2e4a54;
+  --lost-text: var(--sea-mist);
+  --lost-focus: var(--sea-mist);
+
+  /* See-through colours and shadows */
+  --shadow-lift: 0 6px 24px rgba(0, 0, 0, 0.6);
+  --shadow-small: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --drop-gap: rgba(205, 216, 219, 0.06);
+  --chart-cursor: rgba(205, 216, 219, 0.06);
+  --tint-hover: rgba(255, 255, 255, 0.1);
+  --won-hover: rgba(7, 59, 76, 0.12);
 }

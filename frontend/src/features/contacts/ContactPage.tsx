@@ -2,6 +2,7 @@ import { ArrowLeft, Pencil, Trash } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { StatusBadge } from '../../components/Badge';
+import { ModeToggle } from '../../components/ModeToggle';
 import { NotFound } from '../../components/NotFound';
 import { errorMessage, isNotFound } from '../../lib/api';
 import { useRecordId } from '../../lib/route';
@@ -24,10 +25,22 @@ function ContactRecord({ id }: { id: number }) {
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
   const navigate = useNavigate();
 
-  if (isPending) return <p className="muted">Loading…</p>;
+  if (isPending)
+    return (
+      <div className="page-message">
+        <p className="muted">Loading…</p>
+        <ModeToggle />
+      </div>
+    );
   if (isNotFound(error)) return <NotFound kind="contact" backTo="/contacts" backLabel="Back to contacts" />;
   // A failed refresh keeps the last data, so it stays on screen (UI-4).
-  if (!contact) return <p role="alert">{errorMessage(error)}</p>;
+  if (!contact)
+    return (
+      <div className="page-message">
+        <p role="alert">{errorMessage(error)}</p>
+        <ModeToggle />
+      </div>
+    );
 
   return (
     <article>
@@ -48,6 +61,7 @@ function ContactRecord({ id }: { id: number }) {
               <Trash size={16} aria-hidden="true" />
               Delete
             </button>
+            <ModeToggle />
           </div>
         </div>
         <dl className="facts">

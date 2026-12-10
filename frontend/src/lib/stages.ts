@@ -23,8 +23,8 @@ export const STAGE_INFO: Record<Stage, StageInfo> = {
   qualified: { name: 'Qualified', color: 'var(--marigold)', tint: 'var(--marigold-tint)', usualProbability: 25 },
   proposal: { name: 'Proposal', color: 'var(--coral)', tint: 'var(--coral-tint)', usualProbability: 50 },
   negotiation: { name: 'Negotiation', color: 'var(--cerulean)', tint: 'var(--cerulean-tint)', usualProbability: 75 },
-  won: { name: 'Won', color: 'var(--ink)', tint: 'var(--ink)', usualProbability: 100 },
-  lost: { name: 'Lost', color: 'var(--sea-mist)', tint: 'var(--sea-mist)', usualProbability: 0 },
+  won: { name: 'Won', color: 'var(--won-fill)', tint: 'var(--won-fill)', usualProbability: 100 },
+  lost: { name: 'Lost', color: 'var(--lost-fill)', tint: 'var(--lost-fill)', usualProbability: 0 },
 };
 
 export const STATUSES: Status[] = ['lead', 'qualified', 'customer'];

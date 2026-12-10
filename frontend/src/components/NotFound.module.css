@@ -5,3 +5,12 @@
   max-width: 560px;
   padding: 32px;
 }
+
+/* The title runs the panel's width, so the mode toggle sits at its top right. */
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  justify-self: stretch;
+}

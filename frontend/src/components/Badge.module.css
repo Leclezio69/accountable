@@ -45,13 +45,14 @@
 
 .won {
   padding-left: 10px;
-  background: var(--ink);
-  color: var(--sea-mist);
+  background: var(--won-fill);
+  color: var(--won-text);
 }
 
 .lost {
   padding-left: 10px;
-  background: var(--sea-mist);
+  background: var(--lost-fill);
+  color: var(--lost-text);
 }
 
 .late {
@@ -60,8 +61,8 @@
   gap: 4px;
   padding: 1px 8px 1px 6px;
   border-radius: 999px;
-  background: var(--raspberry-text);
-  color: #ffffff;
+  background: var(--raspberry-fill);
+  color: var(--white);
   font: 600 11px/18px var(--font-sans);
   white-space: nowrap;
 }
