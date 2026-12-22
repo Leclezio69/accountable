@@ -79,7 +79,7 @@
   background: var(--won-hover);
 }
 
-/* Cerulean doesn't show on the Won fill in either mode, or on the Lost fill in dark mode. */
+/* Cerulean is under 3:1 on the Won and Lost fills, in both modes. */
 .head_won :focus-visible {
   outline-color: var(--won-focus);
 }

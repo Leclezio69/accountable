@@ -46,7 +46,7 @@
   --won-focus: var(--sea-green);
   --lost-fill: var(--sea-mist);
   --lost-text: var(--midnight);
-  --lost-focus: var(--cerulean);
+  --lost-focus: var(--midnight);
 
   /* See-through colours and shadows */
   --shadow-lift: 0 6px 24px rgba(7, 59, 76, 0.16);
@@ -88,7 +88,8 @@
   --coral-text: #f9a990;
   --coral-tint: #3b221a;
   --cerulean-text: #4db4dc;
-  --cerulean-tint: #04212b;
+  /* 36%, not 24%: at 24% it's the page's own colour, so the Negotiation header vanished. */
+  --cerulean-tint: #063240;
   --raspberry-text: #f4708f;
   --raspberry-tint: #39111b;
 

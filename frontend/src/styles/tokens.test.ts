@@ -58,6 +58,21 @@ const TEXT_TOKENS = [
 const TINTS = ['sea-green-tint', 'marigold-tint', 'coral-tint', 'cerulean-tint', 'raspberry-tint'];
 // Panels and cards, the page, and dialogs, tooltips and messages.
 const SURFACES = ['panel', 'bg', 'raised'];
+// Every fill that holds a focusable control, with the focus ring drawn on it. The ring's 2px gap shows the fill.
+const RING_ON_FILL = [
+  ...TINTS.map((tint) => ({ fill: tint, ring: 'cerulean' })),
+  { fill: 'won-fill', ring: 'won-focus' },
+  { fill: 'lost-fill', ring: 'lost-focus' },
+];
+// Fills drawn straight on the page as blocks, such as the pipeline's column headers.
+const BLOCKS_ON_PAGE = [...TINTS, 'won-fill', 'lost-fill'];
+
+/** Straight-line distance between two colours in RGB. A rough guide to whether a block shows, not a WCAG measure. */
+function rgbDistance(a: string, b: string): number {
+  const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [x, y] = [channels(a), channels(b)];
+  return Math.hypot(...x.map((value, i) => value - y[i]));
+}
 
 describe.each(Object.entries(MODES))('%s mode colours (A11Y-1)', (_mode, tokens) => {
   const colour = palette(tokens);
@@ -84,8 +99,13 @@ describe.each(Object.entries(MODES))('%s mode colours (A11Y-1)', (_mode, tokens)
     expect(contrast(colour('lost-text'), colour('lost-fill'))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("the Won column header's focus ring has at least 3:1 on its fill", () => {
-    expect(contrast(colour('won-focus'), colour('won-fill'))).toBeGreaterThanOrEqual(3);
+  it.each(RING_ON_FILL)('the focus ring on --$fill has at least 3:1', ({ fill, ring }) => {
+    expect(contrast(colour(ring), colour(fill))).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(BLOCKS_ON_PAGE)('--%s stands out from the page background', (name) => {
+    // Tints are faint on purpose, so this asks only that they're not the page's own colour. Today's closest is 18.
+    expect(rgbDistance(colour(name), colour('bg'))).toBeGreaterThanOrEqual(15);
   });
 });
 
@@ -116,12 +136,6 @@ describe('dark mode tokens', () => {
 
   it('asks the browser to draw its own controls dark', () => {
     expect(DARK['color-scheme']).toBe('dark');
-  });
-
-  it("the Lost column header's focus ring has at least 3:1 on its fill", () => {
-    // Light mode keeps the usual Cerulean ring there, as it was before dark mode.
-    const colour = palette(MODES.dark);
-    expect(contrast(colour('lost-focus'), colour('lost-fill'))).toBeGreaterThanOrEqual(3);
   });
 });
 

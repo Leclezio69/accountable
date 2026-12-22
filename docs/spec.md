@@ -527,7 +527,7 @@ Text on a Sea Green fill (the primary button, the sidebar's current section and 
 | `--won-fill` / `--won-text` | Midnight / Sea Mist | Sea Mist / Midnight | Won and Customer badges, the Won column header, the funnel's Won step (8.3:1 in both modes) |
 | `--lost-fill` / `--lost-text` | Sea Mist / Midnight | `#2E4A54` / Sea Mist | Lost badge and column header. Light 8.3:1. Dark 6.5:1 |
 | `--won-focus` | `#06D6A0` | `#073B4C` | the focus ring inside the Won column header, where Cerulean wouldn't show (6.4:1 light, 8.3:1 dark) |
-| `--lost-focus` | `#118AB2` | `#CDD8DB` | the focus ring inside the Lost column header (dark 6.5:1) |
+| `--lost-focus` | `#073B4C` | `#CDD8DB` | the focus ring inside the Lost column header, where Cerulean wouldn't show (8.3:1 light, 6.5:1 dark) |
 
 *See-through colours and shadows*
 
@@ -542,15 +542,17 @@ Text on a Sea Green fill (the primary button, the sidebar's current section and 
 | `--won-hover` | `rgba(205, 216, 219, 0.15)` | `rgba(7, 59, 76, 0.12)` | Add deal hover on the Won column header |
 | `--sidebar-hover` | `rgba(205, 216, 219, 0.1)` | same | hovered sidebar items |
 
-The tints are 16% of the colour on white in light mode, and 24% of the colour on black in dark mode. Text on a tint is `--ink`:
+The tints are 16% of the colour on white in light mode, and 24% of the colour on black in dark mode. Cerulean's dark tint is 36% instead, since at 24% it matches the dark page. Text on a tint is `--ink`:
 
 | Colour | Light tint | Midnight on it | Dark tint | Sea Mist on it |
 |---|---|---|---|---|
 | Sea Green | `#D7F8F0` | 10.7:1 | `#013326` | 9.6:1 |
 | Marigold | `#FFF5E1` | 11.2:1 | `#3D2E11` | 9.0:1 |
 | Coral | `#FEEDE7` | 10.6:1 | `#3B221A` | 10.1:1 |
-| Cerulean | `#D9ECF3` | 9.9:1 | `#04212B` | 11.5:1 |
+| Cerulean | `#D9ECF3` | 9.9:1 | `#063240` | 9.4:1 |
 | Raspberry | `#FCE2E8` | 9.9:1 | `#39111B` | 11.4:1 |
+
+In both modes, every tint and the Won and Lost fills must stand out from the page background, because the pipeline's column headers sit straight on it: each is at least 15 apart in RGB (the straight-line distance between the two colours). Every fill that holds a focusable control has at least 3:1 against the focus ring drawn on it: Cerulean on the tints, and `--won-focus` and `--lost-focus` on the Won and Lost fills.
 
 **Stages and statuses.** The open stages follow the brand's order for things side by side. The Won colour means closed and won: Midnight in light mode, Sea Mist in dark mode. Raspberry is kept for things that need attention, so it never stands for a stage.
 
@@ -666,7 +668,7 @@ The sample data is for a small business that sells services or software to other
   - the sample data, run as if on several dates: its counts, plus late deals and overdue follow-ups whatever the day (`test_seed.py`)
   - the schema, start-up seeding and `ACCOUNTABLE_DB` (`test_schema.py`, `test_startup.py`)
   - with 3,000 of each record, lists and timelines use the same number of queries as with 10, and answer in under a second (`test_performance.py`)
-- **Vitest (frontend, next to the code it tests).** It runs in a fixed US time zone, so a date that slips by a day fails a test. It covers formatting, the late and overdue tests and the totals rule (reading `shared/rule-cases.json`), token contrast, the board's totals and local moves, the chart axis, the data table's search, sort and paging, the delete confirmation, badges, the API wrapper's errors, the deal, contact and activity forms, the activity composer, the instant updates for moves and Done ticks, and the mode toggle. The token contrast tests check the ratios in 2.7 for each mode separately.
+- **Vitest (frontend, next to the code it tests).** It runs in a fixed US time zone, so a date that slips by a day fails a test. It covers formatting, the late and overdue tests and the totals rule (reading `shared/rule-cases.json`), token contrast, the board's totals and local moves, the chart axis, the data table's search, sort and paging, the delete confirmation, badges, the API wrapper's errors, the deal, contact and activity forms, the activity composer, the instant updates for moves and Done ticks, and the mode toggle. The token contrast tests check the ratios in 2.7 for each mode separately, including each focus ring on the fill it sits on and each tint against the page.
 - **Playwright Test (`e2e/`, in the installed Chrome).** It starts its own backend on port 8001 and frontend on port 5174, with its own database at `data/e2e.db`, which it reseeds before each run. So it never touches your data and can run alongside `npm run dev`. Tests run one at a time, and any test whose page logs a console error fails. It covers:
   - every page loading, the sidebar, "not found", labels and names, and working with every request outside localhost blocked (`smoke.spec.ts`)
   - adding, searching, sorting, editing and deleting in each table, and the record pages (`organizations.spec.ts`, `contacts.spec.ts`, `deals.spec.ts`)
